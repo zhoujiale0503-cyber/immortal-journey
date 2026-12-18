@@ -9,11 +9,12 @@
   const { renderRulebookInto, renderDeckViewerInto } = window.GameRulebook;
   const { TutorialController } = window.GameTutorial;
   const Audio = window.GameAudio;
+  const FI = window.GameIcons;
 
   const LANE_NAMES = {
     1: '敌方预备线',
     2: '敌方攻击线',
-    3: '⚔️ 争夺线',
+    3: '争夺线',
     4: '己方攻击线',
     5: '己方预备线'
   };
@@ -52,13 +53,38 @@
       this.busyAnimating = false;
       this.knownHandUids = new Set();
 
+      FI.hydrateStaticIcons();
       this._bindHomeControls();
       this._bindGameControls();
       this._bindGlobalButtonAudio();
       this._bindDragAndAimSystem();
       this._syncSettingsUI();
+      this._refreshProfileBadge();
       this._registerPWA();
       this.showHomeView();
+    }
+
+    _refreshProfileBadge() {
+      if (window.GameProfile) {
+        window.GameProfile.renderTopRightBadge(document.getElementById('home-profile-btn'));
+      }
+    }
+
+    _openProfileModal() {
+      if (!window.GameProfile) return;
+      const body = document.getElementById('profile-modal-content');
+      window.GameProfile.renderProfileModalInto(body, {
+        onChallengeRank: (rankId) => {
+          this.setup.aiDifficulty = rankId;
+          this._hideModal('profile-modal');
+          this._renderSetupModal();
+          this._showModal('setup-modal');
+        },
+        onAccountChanged: () => {
+          this._refreshProfileBadge();
+        }
+      });
+      this._showModal('profile-modal');
     }
 
     _loadSettings() {
@@ -170,6 +196,18 @@
       document.getElementById('home-btn-builder').addEventListener('click', openDeckBuilder);
       document.getElementById('btn-setup-open-builder').addEventListener('click', openDeckBuilder);
 
+      // 右上角指挥官登录与爵位战绩入口
+      const profBtn = document.getElementById('home-profile-btn');
+      if (profBtn) profBtn.addEventListener('click', () => this._openProfileModal());
+
+      // 点击长按详情浮窗暗色背景直接关闭
+      const qiModal = document.getElementById('quick-inspect-modal');
+      if (qiModal) {
+        qiModal.addEventListener('click', (ev) => {
+          if (ev.target === qiModal) this._hideModal('quick-inspect-modal');
+        });
+      }
+
       // 完整 1.0.0 规则书（大厅与局内共用）
       const openRulebook = () => {
         renderRulebookInto(document.getElementById('rules-content'), 'turns');
@@ -212,13 +250,13 @@
     }
 
     _syncSettingsUI() {
-      const bgmLabel = Audio.bgmEnabled ? '🎵 音乐: 开' : '🔇 音乐: 关';
+      const bgmHtml = Audio.bgmEnabled ? `${FI.svg('music', 'fi-xs')} 音乐: 开` : `${FI.svg('music', 'fi-xs')} 音乐: 关`;
       const hb = document.getElementById('home-btn-bgm');
       const gb = document.getElementById('btn-bgm-ingame');
-      if (hb) hb.textContent = bgmLabel;
-      if (gb) gb.textContent = bgmLabel;
-      document.getElementById('setting-toggle-bgm').textContent = Audio.bgmEnabled ? '🎵 已开启' : '🔇 已关闭';
-      document.getElementById('setting-toggle-sfx').textContent = Audio.sfxEnabled ? '🔊 已开启' : '🔇 已关闭';
+      if (hb) hb.innerHTML = bgmHtml;
+      if (gb) gb.innerHTML = bgmHtml;
+      document.getElementById('setting-toggle-bgm').innerHTML = Audio.bgmEnabled ? `${FI.svg('music', 'fi-xs')} 已开启` : '已关闭';
+      document.getElementById('setting-toggle-sfx').innerHTML = Audio.sfxEnabled ? `${FI.svg('skill', 'fi-xs')} 已开启` : '已关闭';
       document.querySelectorAll('#setting-speed-group .speed-seg-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.speed === this.settings.animSpeed);
       });
@@ -405,6 +443,22 @@
         true
       );
 
+      const deckRow = document.getElementById('setup-deck-slots');
+      if (deckRow && window.GameDeckBuilder && window.GameDeckBuilder.getSlotsSummary) {
+        const sum = window.GameDeckBuilder.getSlotsSummary();
+        deckRow.innerHTML = '';
+        sum.slots.forEach((s) => {
+          const b = document.createElement('button');
+          b.className = `setup-deck-btn ${sum.activeSlot === s.idx ? 'selected' : ''}`;
+          b.textContent = `${s.idx + 1}. ${s.name}`;
+          b.addEventListener('click', () => {
+            window.GameDeckBuilder.setActiveSlot(s.idx);
+            this._renderSetupModal();
+          });
+          deckRow.appendChild(b);
+        });
+      }
+
       const diffRow = document.getElementById('setup-ai-difficulty');
       const diffDesc = document.getElementById('setup-ai-diff-desc');
       if (diffRow && AI_DIFFICULTIES) {
@@ -515,8 +569,17 @@
       };
       this.suppressNextClick = false;
       this.aiRevealTimer = null;
+      this.longPressTimer = null;
+      this.longPressTriggered = false;
+
+      window.addEventListener('pointercancel', () => this._cancelLongPress());
 
       window.addEventListener('pointermove', (ev) => {
+        // 只要手指/鼠标开始拖动，立即取消长按详情计时器
+        if (this.longPressTimer) {
+          const d = Math.hypot(ev.clientX - this.drag.startX, ev.clientY - this.drag.startY);
+          if (d >= 12) this._cancelLongPress();
+        }
         // 1. 正在拖拽中
         if (this.drag.active) {
           const dist = Math.hypot(ev.clientX - this.drag.startX, ev.clientY - this.drag.startY);
@@ -547,6 +610,14 @@
       });
 
       window.addEventListener('pointerup', (ev) => {
+        this._cancelLongPress();
+        if (this.longPressTriggered) {
+          this.longPressTriggered = false;
+          this.drag.active = false;
+          this.drag.dragging = false;
+          this._hideAimArrow();
+          return;
+        }
         if (!this.drag.active) return;
         const wasDragging = this.drag.dragging;
         const dragSnapshot = { ...this.drag };
@@ -564,8 +635,54 @@
       });
     }
 
+    _startLongPress(item, startX, startY) {
+      this._cancelLongPress();
+      this.longPressTriggered = false;
+      this.longPressTimer = setTimeout(() => {
+        this.longPressTimer = null;
+        this.longPressTriggered = true;
+        this.drag.active = false;
+        this.drag.dragging = false;
+        this._hideAimArrow();
+        this.suppressNextClick = true;
+        setTimeout(() => {
+          this.suppressNextClick = false;
+        }, 250);
+        this._openQuickInspect(item);
+      }, 380);
+      // 记录起点以便非拖拽元素（如敌方单位/地形/英雄）也能检测移动取消
+      if (!this.drag.active) {
+        this.drag.startX = startX;
+        this.drag.startY = startY;
+      }
+    }
+
+    _cancelLongPress() {
+      if (this.longPressTimer) {
+        clearTimeout(this.longPressTimer);
+        this.longPressTimer = null;
+      }
+    }
+
+    _openQuickInspect(item) {
+      if (!item || !this.engine) return;
+      this.inspectedItem = item;
+      this._renderInspector();
+      const titleEl = document.getElementById('qi-title');
+      const bodyEl = document.getElementById('qi-body');
+      const srcEl = document.getElementById('inspector-body');
+      if (!bodyEl || !srcEl) return;
+
+      const labelMap = { card: '手牌详情', unit: '战场单位详情', hero: '英雄详情', lane: '战线地形详情' };
+      if (titleEl) titleEl.textContent = labelMap[item.kind] || '卡牌详情';
+      bodyEl.innerHTML = srcEl.innerHTML;
+      Audio.playUI('modal_open');
+      this._showModal('quick-inspect-modal');
+    }
+
     _beginHandDrag(cardInst, cardEl, ev) {
       if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      this._startLongPress({ kind: 'card', data: cardInst }, ev.clientX, ev.clientY);
       if (!this.engine || this.engine.phase !== 'playing' || this.engine.activePlayer !== 'player' || this.busyAnimating) return;
       if (this.mode === 'discard_mode') return;
       if (!this.engine.canAffordCard('player', cardInst)) return;
@@ -587,6 +704,7 @@
 
     _beginUnitDrag(unit, unitEl, ev) {
       if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      this._startLongPress({ kind: 'unit', data: unit }, ev.clientX, ev.clientY);
       if (!this.engine || this.engine.phase !== 'playing' || this.engine.activePlayer !== 'player' || this.busyAnimating) return;
       if (unit.owner !== 'player') return;
       const canAct = this.engine.canUnitMove(unit) || this.engine.getValidAttackTargets(unit).length > 0;
@@ -1083,10 +1201,10 @@
       if (this.tutorial.active) {
         titleEl.textContent = '🎓 新手实战教程通关！';
         titleEl.style.color = '#fbbf24';
-        reasonEl.textContent = '恭喜你已经亲手掌握了五线居中排布、建筑施工、魔力循环、弃牌回血、底线反扑与占领底线斩杀！';
+        reasonEl.textContent = '恭喜你已经亲手掌握了拖拽出牌、建筑相邻插入、弃法术回魔、弃部队回血、发光待机/暗淡已动、底线反扑与红线斩杀！';
         statsEl.innerHTML = `
-          <div>🔥 提示：正式对战中还有<strong>每 3 回合抽 2 张</strong>、<strong>第 6 回合动态先后手轮转</strong>、<strong>手牌 4 法术上限</strong>与<strong>公共墓地二次洗牌</strong>！</div>
-          <div>你可以随时点击顶部的<strong>【📖 规则书】</strong>查阅完整 1.0.0 细节。</div>
+          <div>正式对战亮点：开局<strong>五选三</strong>、每 3 回合<strong>预备攻击抽 2 张</strong>、手牌<strong>4 法术上限</strong>、第 6 回合<strong>动态轮转</strong>与公共墓地二次洗牌！</div>
+          <div>你可以在大厅【卡组构筑】自由搭配 60 张卡组，并挑战【骑士 → 皇帝】五档爵位 AI！</div>
         `;
         playAgainBtn.textContent = '⚔️ 立即开启正式人机对战';
         this.tutorial.stop();
@@ -1106,8 +1224,25 @@
         titleEl.style.color = '#38bdf8';
       }
       const diffProf = getDifficultyProfile(this.setup.aiDifficulty);
+      if (window.GameProfile) {
+        window.GameProfile.recordMatch({
+          winner,
+          playerHero: this.engine.players.player.heroId,
+          aiHero: this.engine.players.ai.heroId,
+          difficulty: this.setup.aiDifficulty,
+          rounds: this.engine.round,
+          unitsKilled: this.engine.stats.unitsKilled.player,
+          spellsCast: this.engine.stats.spellsCast.player
+        });
+        this._refreshProfileBadge();
+      }
       reasonEl.textContent = reason;
+      const unlockTip =
+        winner === 'player'
+          ? `<div><strong>已计入指挥官战绩！</strong>解锁/累积【${diffProf.badge}】胜场记录。</div>`
+          : '';
       statsEl.innerHTML = `
+        ${unlockTip}
         <div>对手爵位：<strong>${diffProf.badge}（${diffProf.tierLabel}）</strong> ｜ 总回合数：<strong>${this.engine.round}</strong></div>
         <div>我方消灭部队：<strong>${this.engine.stats.unitsKilled.player}</strong> ｜ 敌方消灭：<strong>${this.engine.stats.unitsKilled.ai}</strong></div>
         <div>我方释放法术：<strong>${this.engine.stats.spellsCast.player}</strong> ｜ 二次洗牌次数：<strong>${this.engine.reshuffleCount}</strong></div>
@@ -1190,9 +1325,10 @@
       this.inspectedItem = { kind: 'card', data: cardInst };
 
       if (this.mode === 'discard_mode') {
+        const cardType = CARDS[cardInst.cardId].type;
         const res = this.engine.discardFromHand('player', cardInst.uid);
         if (this.engine.players.player.hand.length <= 12) this._clearSelection();
-        if (res.ok) this.tutorial.onAfterPlayerAction('discard', { cardId: cardInst.cardId });
+        if (res.ok) this.tutorial.onAfterPlayerAction('discard', { cardId: cardInst.cardId, cardType });
         this.render();
         return;
       }
@@ -1484,7 +1620,7 @@
       Audio.evaluateBattleBgm(this.engine);
       const gb = document.getElementById('btn-bgm-ingame');
       if (gb && Audio.bgmEnabled) {
-        gb.textContent = `🎵 ${Audio.getBgmLabel()}`;
+        gb.innerHTML = `${FI.svg('music', 'fi-xs')} ${Audio.getBgmLabel()}`;
       }
       this._renderTutorialBar();
       this._renderSidePlaques();
@@ -1504,9 +1640,13 @@
       const elR = document.getElementById('mob-round');
       if (!elR) return;
       elR.textContent = `R${r}${this.engine.activePlayer === 'player' ? '·我' : '·敌'}`;
-      document.getElementById('mob-rhythm').textContent =
-        r % 3 === 0 ? `🔥抽2 · 轮:${6 - (r % 6)}T` : `抽2:${3 - (r % 3)}T · 轮:${6 - (r % 6)}T`;
-      document.getElementById('mob-enemy-info').textContent = `敌🪙${ai.reserves} 💧${ai.mana} 📚${ai.deck.length} 🃏${ai.hand.length}`;
+      document.getElementById('mob-rhythm').innerHTML =
+        r % 3 === 0 ? `${FI.svg('fire', 'fi-xs')}抽2 · 轮:${6 - (r % 6)}T` : `抽2:${3 - (r % 3)}T · 轮:${6 - (r % 6)}T`;
+      document.getElementById('mob-enemy-info').innerHTML = `敌${FI.svg('reserves', 'fi-xs')}${ai.reserves} ${FI.svg('mana', 'fi-xs')}${ai.mana} ${FI.svg('deck', 'fi-xs')}${ai.deck.length}`;
+      const myTop = document.getElementById('mob-my-res-top');
+      if (myTop) {
+        myTop.innerHTML = `我${FI.svg('reserves', 'fi-xs')}${p.reserves} ${FI.svg('mana', 'fi-xs')}${p.mana}`;
+      }
       document.getElementById('mob-grave-cnt').textContent = this.engine.sharedGraveyard.length;
       document.getElementById('mob-p-res').textContent = p.reserves;
       document.getElementById('mob-p-mana').textContent = p.mana;
@@ -1561,14 +1701,16 @@
 
       const prepBadge = document.getElementById('hud-prep-badge');
       prepBadge.classList.toggle('active', isPrep);
-      prepBadge.textContent = isPrep ? '🔥 本回合预备攻击 (抽2)' : `🔥 预备攻击(抽2): ${3 - (round % 3)}回合`;
+      prepBadge.innerHTML = isPrep
+        ? `${FI.svg('fire', 'fi-xs')} 本回合预备攻击 (抽2)`
+        : `${FI.svg('fire', 'fi-xs')} 预备攻击(抽2): ${3 - (round % 3)}回合`;
 
       const flipBadge = document.getElementById('hud-flip-badge');
       flipBadge.classList.toggle('active', round % 6 === 0);
-      flipBadge.textContent =
+      flipBadge.innerHTML =
         round % 6 === 0
-          ? `⚡ 已轮转 (${this.engine.firstPlayer === 'player' ? '我方' : '敌方'}先手)`
-          : `🔄 动态轮转: ${turnsToFlip}回合 (${this.engine.firstPlayer === 'player' ? '我' : '敌'}先)`;
+          ? `${FI.svg('flip', 'fi-xs')} 已轮转 (${this.engine.firstPlayer === 'player' ? '我方' : '敌方'}先手)`
+          : `${FI.svg('flip', 'fi-xs')} 动态轮转: ${turnsToFlip}回合 (${this.engine.firstPlayer === 'player' ? '我' : '敌'}先)`;
 
       document.getElementById('hud-player-reserves').textContent = p.reserves;
       document.getElementById('hud-reserves-fill').style.width = `${Math.min(100, (p.reserves / 20) * 100)}%`;
@@ -1617,7 +1759,7 @@
           <div class="crest-shield" ${portraitStyle}>
             <span class="crest-fallback-icon">${h.icon}</span>
             <div class="crest-hp-gem" title="英雄生命 / 上限">${p.hp}</div>
-            ${this.engine.firstPlayer === pid ? '<span class="crest-crown" title="当前先手">👑</span>' : ''}
+            ${this.engine.firstPlayer === pid ? `<span class="crest-crown" title="当前先手">${FI.svg('crown', 'fi-sm')}</span>` : ''}
           </div>
           <div class="crest-ribbon">
             <span class="crest-name">${h.name}</span>
@@ -1625,7 +1767,11 @@
           </div>
         `;
 
+        el.onpointerdown = (ev) => {
+          this._startLongPress({ kind: 'hero', data: p }, ev.clientX, ev.clientY);
+        };
         el.onclick = () => {
+          if (this.suppressNextClick) return;
           if (pid === 'ai') this._onEnemyHeroClick();
           else {
             this.inspectedItem = { kind: 'hero', data: p };
@@ -1641,8 +1787,10 @@
       const aiH = HEROES[ai.heroId];
       document.getElementById('ai-res-val').textContent = ai.reserves;
       document.getElementById('ai-mana-val').textContent = ai.mana;
-      document.getElementById('ai-skill-label').textContent =
-        ai.heroCooldown > 0 ? `⚡ ${aiH.active.name} (CD ${ai.heroCooldown})` : `⚡ ${aiH.active.name} (就绪)`;
+      document.getElementById('ai-skill-label').innerHTML =
+        ai.heroCooldown > 0
+          ? `${FI.svg('skill', 'fi-xs')} ${aiH.active.name} (CD ${ai.heroCooldown})`
+          : `${FI.svg('skill', 'fi-xs')} ${aiH.active.name} (就绪)`;
     }
 
     _renderBoard() {
@@ -1709,14 +1857,18 @@
         const ribbon = document.createElement('div');
         ribbon.className = 'lane-ribbon';
         ribbon.innerHTML = `
-          <span>${LANE_NAMES[r]}</span>
+          <span>${r === 3 ? `${FI.svg('atk', 'fi-xs')} ` : ''}${LANE_NAMES[r]}</span>
           <span class="ribbon-sep">·</span>
-          <span class="ribbon-terrain" title="${tDef.desc}（基座：${baseDef.name}）">${tDef.icon}${tDef.name}</span>
+          <span class="ribbon-terrain" title="${tDef.desc}（基座：${baseDef.name}）">${FI.terrainSvg(lane.currentTerrain, 'fi-xs')}${tDef.name}</span>
           ${lane.tier3Duration > 0 ? `<span class="t3-cd">剩${lane.tier3Duration}轮</span>` : ''}
-          ${isPlayerBaseBreached ? '<span class="breach-badge">🔥底线被占·部队可反扑</span>' : ''}
+          ${isPlayerBaseBreached ? `<span class="breach-badge">${FI.svg('fire', 'fi-xs')}底线被占·部队可反扑</span>` : ''}
         `;
+        ribbon.addEventListener('pointerdown', (ev) => {
+          this._startLongPress({ kind: 'lane', data: lane }, ev.clientX, ev.clientY);
+        });
         ribbon.addEventListener('click', (ev) => {
           ev.stopPropagation();
+          if (this.suppressNextClick) return;
           if (spellLaneTargetMode && this.selectedCardUid) {
             this._executePlayerSpellWithFX(this.selectedCardUid, { row: r }, `.lane-row[data-row="${r}"] .lane-stage`);
           } else {
@@ -1846,7 +1998,7 @@
         .join('');
 
       const terrainBadge = u.terrainTag
-        ? `<span class="kw-chip ${u.terrainActive ? 'kw-terrain-on' : 'kw-terrain-off'}">${TERRAINS[u.terrainTag.terrain].icon}</span>`
+        ? `<span class="kw-chip ${u.terrainActive ? 'kw-terrain-on' : 'kw-terrain-off'}">${FI.terrainSvg(u.terrainTag.terrain, 'fi-xs')}</span>`
         : '';
 
       const artStyle = def.image ? `style="background-image:url('${def.image}')"` : '';
@@ -1869,7 +2021,7 @@
         </div>
         <div class="unit-foot-bar">
           <span class="foot-medallion foot-atk ${atkClass}" title="攻击力">${u.effectiveAtk}</span>
-          <span class="foot-rng" title="攻击距离 / 行动距离">🎯${u.effectiveRange}${u.moveRange > 1 ? `·🥾${u.moveRange}` : ''}</span>
+          <span class="foot-rng" title="攻击距离 / 行动距离">${FI.svg('range', 'fi-xs')}${u.effectiveRange}${u.moveRange > 1 ? `·${FI.svg('move', 'fi-xs')}${u.moveRange}` : ''}</span>
           <span class="foot-medallion foot-hp ${hpClass}" title="生命值">${u.hp}</span>
         </div>
       `;
@@ -1903,7 +2055,7 @@
       heroBtn.disabled = !skillCheck.ok;
       heroBtn.title = `${h.active.name}：${h.active.desc}`;
       heroBtn.innerHTML = `
-        <span class="hp-icon">⚡</span>
+        <span class="hp-icon">${FI.svg('skill', 'fi-sm')}</span>
         <span class="hp-text">${h.active.name}</span>
         <span class="hp-cost">${this._formatCostText(h.active.reserves, h.active.mana)}${p.heroCooldown > 0 ? ` · CD${p.heroCooldown}` : ''}</span>
       `;
@@ -1911,11 +2063,11 @@
       discardBtn.disabled = !isMyTurn || p.hand.length === 0;
       discardBtn.classList.toggle('active-mode', this.mode === 'discard_mode');
       discardBtn.title = '弃置部队/建筑：回1血（禁疗除外）；弃置法术：回1魔力（上限5）';
-      discardBtn.textContent =
-        this.mode === 'discard_mode' ? '✅ 退出弃牌' : '🗑️ 弃牌转化';
+      discardBtn.innerHTML =
+        this.mode === 'discard_mode' ? '退出弃牌' : `${FI.svg('discard', 'fi-xs')} 弃牌转化`;
 
       endBtn.disabled = !isMyTurn;
-      endBtn.textContent = p.hand.length > 12 ? `⚠️ 需先弃牌 (${p.hand.length}/12)` : '⏭️ 结束回合';
+      endBtn.innerHTML = p.hand.length > 12 ? `需先弃牌 (${p.hand.length}/12)` : `${FI.svg('endturn', 'fi-xs')} 结束回合`;
 
       cancelBtn.classList.toggle('hidden', this.mode === 'idle');
       confirmCastBtn.classList.toggle('hidden', this.mode !== 'card_spell_none');
@@ -2021,17 +2173,17 @@
 
       const costHtml = [];
       if (cost.reserves > 0 || (def.reserves > 0 && cost.reserves === 0)) {
-        costHtml.push(`<span class="cost-badge cost-res ${isDiscounted ? 'discounted' : ''}">🪙${cost.reserves}</span>`);
+        costHtml.push(`<span class="cost-badge cost-res ${isDiscounted ? 'discounted' : ''}">${FI.svg('reserves', 'fi-xs')}${cost.reserves}</span>`);
       }
       if (cost.mana > 0 || def.type === 'spell') {
-        costHtml.push(`<span class="cost-badge cost-mana ${isDiscounted ? 'discounted' : ''}">💧${cost.mana}</span>`);
+        costHtml.push(`<span class="cost-badge cost-mana ${isDiscounted ? 'discounted' : ''}">${FI.svg('mana', 'fi-xs')}${cost.mana}</span>`);
       }
       if (costHtml.length === 0) {
         costHtml.push(`<span class="cost-badge cost-free">0费</span>`);
       }
 
       const typeLabel = breakoutReady
-        ? '🔥可反扑'
+        ? `${FI.svg('fire', 'fi-xs')}可反扑`
         : def.type === 'building'
         ? `建筑·修${def.buildTime}T`
         : def.type === 'spell'
@@ -2044,7 +2196,7 @@
 
       const statsRow =
         def.type === 'unit' || def.type === 'building'
-          ? `<div class="card-stats"><span>⚔️${def.atk}</span><span>🎯${def.range}${def.moveRange > 1 ? `·${def.moveRange}` : ''}</span><span>❤️${def.hp}</span></div>`
+          ? `<div class="card-stats"><span>${FI.svg('atk', 'fi-xs')}${def.atk}</span><span>${FI.svg('range', 'fi-xs')}${def.range}${def.moveRange > 1 ? `·${def.moveRange}` : ''}</span><span>${FI.svg('hp', 'fi-xs')}${def.hp}</span></div>`
           : `<div class="card-stats spell-tag">${cardInst.isDerived ? '用后直接消失' : '洗回牌库下半'}</div>`;
 
       const artStyle = def.image ? `style="background-image:url('${def.image}')"` : '';
@@ -2129,9 +2281,9 @@
           <div class="insp-title">${u.icon} ${u.name} <span class="insp-owner-${u.owner}">${u.owner === 'player' ? '我方' : '敌方'}</span></div>
           <div class="insp-sub">${LANE_NAMES[u.row]}（左起第 ${u.col + 1} 位）｜ 移 ${u.moveRange}</div>
           <div class="insp-stats-box">
-            <span>❤️ 生命：<strong>${u.hp}/${u.effectiveMaxHp}</strong></span>
-            <span>⚔️ 攻击：<strong>${u.effectiveAtk}</strong> (基${u.baseAtk}${u.permAtk ? ` 永${u.permAtk > 0 ? '+' : ''}${u.permAtk}` : ''}${u.auraAtk ? ` 环+${u.auraAtk}` : ''})</span>
-            <span>🎯 射程：<strong>${u.effectiveRange}</strong></span>
+            <span>${FI.svg('hp', 'fi-xs')} 生命：<strong>${u.hp}/${u.effectiveMaxHp}</strong></span>
+            <span>${FI.svg('atk', 'fi-xs')} 攻击：<strong>${u.effectiveAtk}</strong> (基${u.baseAtk}${u.permAtk ? ` 永${u.permAtk > 0 ? '+' : ''}${u.permAtk}` : ''}${u.auraAtk ? ` 环+${u.auraAtk}` : ''})</span>
+            <span>${FI.svg('range', 'fi-xs')} 射程：<strong>${u.effectiveRange}</strong></span>
           </div>
           ${stateTags.length ? `<div class="insp-states">${stateTags.join(' ｜ ')}</div>` : ''}
           ${kwHtml}
@@ -2140,7 +2292,7 @@
         const h = HEROES[data.heroId];
         el.innerHTML = `
           <div class="insp-title">${h.icon} ${h.name} · ${h.title}</div>
-          <div class="insp-sub">❤️ ${data.hp}/${data.maxHp} ｜ 🪙 ${data.reserves}/20 ｜ 💧 ${data.mana}/5</div>
+          <div class="insp-sub">${FI.svg('hp', 'fi-xs')} ${data.hp}/${data.maxHp} ｜ ${FI.svg('reserves', 'fi-xs')} ${data.reserves}/20 ｜ ${FI.svg('mana', 'fi-xs')} ${data.mana}/5</div>
           <div class="insp-kw"><strong>[主动] ${h.active.name}</strong>（${this._formatCostText(h.active.reserves, h.active.mana)} · CD ${h.active.cooldown}，当前CD ${data.heroCooldown}）：${h.active.desc}</div>
           <div class="insp-kw"><strong>[被动] ${h.passive.name}</strong>：${h.passive.desc}</div>
         `;

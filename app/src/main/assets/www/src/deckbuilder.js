@@ -1,12 +1,20 @@
 // ============================================================================
-// 不朽之旅 (Immortal Journey) v1.0.0 - 60 张卡组构筑器（含稀有度上限校验与本地存档）
+// 不朽之旅 (Immortal Journey) v1.0.0 - 5 槽位卡组构筑器 + 卡组代码分享与导入
+// 支持：每个指挥官账号独立 5 套 60 张卡组槽位、重命名、稀有度上限校验、一键复制/导入代码
 // ============================================================================
 
 window.GameDeckBuilder = (function () {
   const { CARDS, RARITIES, STARTER_DECK_LIST } = window.GameData;
-  const STORAGE_KEY = 'immortal_journey_custom_deck_v1';
-
   const COLLECTIBLE_IDS = STARTER_DECK_LIST.map(([id]) => id);
+  const NUM_SLOTS = 5;
+
+  function storageKey() {
+    const accId =
+      window.GameProfile && window.GameProfile.getActiveAccount
+        ? window.GameProfile.getActiveAccount().id
+        : 'default';
+    return `immortal_journey_deck_slots_v2_${accId}`;
+  }
 
   function starterMap() {
     const m = {};
@@ -16,14 +24,25 @@ window.GameDeckBuilder = (function () {
     return m;
   }
 
-  function loadSavedMap() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return starterMap();
-      const parsed = JSON.parse(raw);
-      if (isValidDeckMap(parsed)) return parsed;
-    } catch (_) {}
-    return starterMap();
+  function makePresetSlots() {
+    const base = starterMap();
+
+    // 预设槽位 2：双雷暴奥术控场（满编雷暴×2、塑造×2，微调低费）
+    const arcane = { ...base, thunderstorm: 2, shape_terrain: 2, conscript: 3, watchtower: 3 };
+
+    // 预设槽位 3：铁壁阵地推进（满编城堡×2、皇家骑士×2、火枪手×2、哨塔×4，精简地形塑造）
+    const fortress = { ...base, shape_terrain: 0, thunderstorm: 2 };
+
+    return {
+      activeSlot: 0,
+      slots: [
+        { name: '官方均衡 60 张', map: { ...base } },
+        { name: '双雷暴奥术流', map: arcane },
+        { name: '铁壁阵地推进', map: fortress },
+        { name: '自定义卡组 4', map: { ...base } },
+        { name: '自定义卡组 5', map: { ...base } }
+      ]
+    };
   }
 
   function isValidDeckMap(map) {
@@ -38,21 +57,126 @@ window.GameDeckBuilder = (function () {
     return total === 60;
   }
 
+  function loadSlotsData() {
+    try {
+      const raw = localStorage.getItem(storageKey());
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.slots) && parsed.slots.length === NUM_SLOTS) {
+          return parsed;
+        }
+      }
+      // 兼容旧版单套卡组存档
+      const legacy = localStorage.getItem('immortal_journey_custom_deck_v1');
+      if (legacy) {
+        const parsedMap = JSON.parse(legacy);
+        if (isValidDeckMap(parsedMap)) {
+          const init = makePresetSlots();
+          init.slots[0].map = parsedMap;
+          return init;
+        }
+      }
+    } catch (_) {}
+    return makePresetSlots();
+  }
+
+  function saveSlotsData(data) {
+    try {
+      localStorage.setItem(storageKey(), JSON.stringify(data));
+    } catch (_) {}
+  }
+
+  // 卡组代码编解码（格式：IJ1-<21位数字>#<卡组名>，短小易发微信/QQ）
+  function encodeDeckCode(name, map) {
+    const digits = COLLECTIBLE_IDS.map((id) => String(Math.min(9, Math.max(0, Number(map[id] || 0))))).join('');
+    const safeName = String(name || '分享卡组').replace(/[#\r\n]/g, '').trim().slice(0, 14);
+    return `IJ1-${digits}#${safeName}`;
+  }
+
+  function decodeDeckCode(rawCode) {
+    const str = String(rawCode || '').trim();
+    const m = str.match(/^IJ1-([0-9]{21})(?:#(.*))?$/);
+    if (!m) {
+      return { ok: false, error: '代码格式不正确（需以 IJ1- 开头并包含 21 位卡牌配比数字）。' };
+    }
+    const digits = m[1];
+    const parsedName = (m[2] || '').trim().slice(0, 14);
+    const map = {};
+    let total = 0;
+    for (let i = 0; i < COLLECTIBLE_IDS.length; i++) {
+      const id = COLLECTIBLE_IDS[i];
+      const n = Number(digits[i]);
+      const lim = RARITIES[CARDS[id].rarity].limit;
+      if (n > lim) {
+        return { ok: false, error: `【${CARDS[id].name}】携带数 (${n}) 超过稀有度上限 (${lim})！` };
+      }
+      map[id] = n;
+      total += n;
+    }
+    if (total !== 60) {
+      return { ok: false, error: `卡组总张数为 ${total} 张，必须严格等于 60 张！` };
+    }
+    return { ok: true, map, name: parsedName || '导入卡组' };
+  }
+
+  function getSlotsSummary() {
+    const data = loadSlotsData();
+    return {
+      activeSlot: data.activeSlot,
+      slots: data.slots.map((s, idx) => ({ idx, name: s.name }))
+    };
+  }
+
+  function setActiveSlot(idx) {
+    const data = loadSlotsData();
+    if (idx >= 0 && idx < data.slots.length) {
+      data.activeSlot = idx;
+      saveSlotsData(data);
+    }
+  }
+
+  function getActiveDeckInfo() {
+    const data = loadSlotsData();
+    const slot = data.slots[data.activeSlot] || data.slots[0];
+    return {
+      slotIndex: data.activeSlot,
+      name: slot.name,
+      list: COLLECTIBLE_IDS.filter((id) => (slot.map[id] || 0) > 0).map((id) => [id, slot.map[id]])
+    };
+  }
+
   function getActiveDeckList() {
-    const map = loadSavedMap();
-    return COLLECTIBLE_IDS.filter((id) => (map[id] || 0) > 0).map((id) => [id, map[id]]);
+    return getActiveDeckInfo().list;
   }
 
   // 构筑器交互状态
-  let draftMap = loadSavedMap();
+  let loadedAccountKey = '';
+  let slotsData = null;
+  let editingSlotIdx = 0;
+  let draftMap = null;
+  let draftName = '';
   let currentFilter = 'all';
   let statusNote = '';
+
+  function ensureSynced() {
+    const k = storageKey();
+    if (loadedAccountKey !== k || !slotsData) {
+      loadedAccountKey = k;
+      slotsData = loadSlotsData();
+      editingSlotIdx = slotsData.activeSlot || 0;
+      draftMap = { ...slotsData.slots[editingSlotIdx].map };
+      draftName = slotsData.slots[editingSlotIdx].name;
+      statusNote = '';
+    }
+  }
 
   function totalCount(map) {
     return COLLECTIBLE_IDS.reduce((s, id) => s + (map[id] || 0), 0);
   }
 
   function renderBuilderInto(container) {
+    ensureSynced();
+    const FI = window.GameIcons;
     const total = totalCount(draftMap);
     const isExact60 = total === 60;
 
@@ -66,6 +190,19 @@ window.GameDeckBuilder = (function () {
       else if (t === 'building') buildCnt += c;
       else if (t === 'spell') spellCnt += c;
     }
+
+    const slotTabsHtml = slotsData.slots
+      .map((s, idx) => {
+        const isEditing = idx === editingSlotIdx;
+        const isEquipped = idx === slotsData.activeSlot;
+        return `
+          <button class="db-slot-tab ${isEditing ? 'active' : ''} ${isEquipped ? 'equipped' : ''}" data-slot-idx="${idx}">
+            <span class="db-slot-num">槽位 ${idx + 1}${isEquipped ? ' · 出战中' : ''}</span>
+            <span class="db-slot-name">${s.name}</span>
+          </button>
+        `;
+      })
+      .join('');
 
     const filters = [
       ['all', '全部卡牌'],
@@ -87,9 +224,9 @@ window.GameDeckBuilder = (function () {
         const rarity = RARITIES[def.rarity];
         const cnt = draftMap[id] || 0;
         const lim = rarity.limit;
-        const costText = `${def.reserves > 0 ? `🪙${def.reserves}` : ''}${def.reserves > 0 && def.mana > 0 ? '+' : ''}${
-          def.mana > 0 || def.type === 'spell' ? `💧${def.mana}` : ''
-        }`;
+        const costText = `${def.reserves > 0 ? `${FI.svg('reserves', 'fi-xs')}${def.reserves}` : ''}${
+          def.reserves > 0 && def.mana > 0 ? '+' : ''
+        }${def.mana > 0 || def.type === 'spell' ? `${FI.svg('mana', 'fi-xs')}${def.mana}` : ''}`;
         return `
           <div class="db-pool-card" style="border-color:${rarity.color}">
             <div class="db-pool-top">
@@ -98,7 +235,11 @@ window.GameDeckBuilder = (function () {
               </div>
               <div class="db-pool-meta">
                 <div class="db-pool-name">${def.name} <small style="color:${rarity.color}">[${rarity.name}]</small></div>
-                <div class="db-pool-sub">${costText || '0费'}${def.type !== 'spell' ? ` · ❤️${def.hp}/⚔️${def.atk}/🎯${def.range}` : ' · 法术'}</div>
+                <div class="db-pool-sub">${costText || '0费'}${
+          def.type !== 'spell'
+            ? ` · ${FI.svg('hp', 'fi-xs')}${def.hp}/${FI.svg('atk', 'fi-xs')}${def.atk}/${FI.svg('range', 'fi-xs')}${def.range}`
+            : ' · 法术'
+        }</div>
               </div>
             </div>
             <div class="db-pool-controls">
@@ -118,7 +259,7 @@ window.GameDeckBuilder = (function () {
         return `
           <div class="db-list-row" data-dec-row="${id}" title="点击减少 1 张">
             <span class="db-row-dot" style="background:${rarity.color}"></span>
-            <span class="db-row-name">${def.icon} ${def.name}</span>
+            <span class="db-row-name">${def.name}</span>
             <span class="db-row-cnt">×${draftMap[id]}</span>
           </div>
         `;
@@ -126,29 +267,60 @@ window.GameDeckBuilder = (function () {
       .join('');
 
     container.innerHTML = `
+      <div class="db-slots-bar">${slotTabsHtml}</div>
       <div class="db-layout">
         <div class="db-pool-col">
-          <div class="rb-tabs">${filters}</div>
+          <div class="db-toolbar">
+            <div class="rb-tabs" style="margin:0;border:none;padding:0;">${filters}</div>
+            <div class="db-code-tools">
+              <button id="db-btn-export" class="top-btn" ${!isExact60 ? 'disabled' : ''}>复制卡组代码</button>
+              <button id="db-btn-import" class="top-btn">导入卡组代码</button>
+            </div>
+          </div>
           <div class="db-pool-grid">${poolHtml}</div>
         </div>
         <div class="db-side-col">
+          <div class="db-name-row">
+            <input id="db-name-input" class="acct-input" maxlength="14" value="${draftName.split('"').join('&quot;')}" placeholder="卡组名称" />
+          </div>
           <div class="db-counter-box ${isExact60 ? 'valid-60' : 'invalid-60'}">
-            <div class="db-counter-title">当前构筑容量</div>
+            <div class="db-counter-title">槽位 ${editingSlotIdx + 1} 容量</div>
             <div class="db-counter-val"><strong>${total}</strong> / 60</div>
             <div class="db-breakdown">部队 ${unitCnt} ｜ 建筑 ${buildCnt} ｜ 法术 ${spellCnt}</div>
           </div>
           <div class="db-list-scroll">${listRowsHtml || '<div class="empty-grave">卡组为空，请从左侧添加卡牌</div>'}</div>
           ${statusNote ? `<div class="db-status-note">${statusNote}</div>` : ''}
           <div class="db-actions">
-            <button id="db-btn-autofill" class="top-btn" ${isExact60 ? 'disabled' : ''}>⚡ 自动补齐 60 张</button>
-            <button id="db-btn-reset" class="top-btn">🔄 恢复官方默认</button>
-            <button id="db-btn-save" class="btn btn-primary db-save-btn" ${!isExact60 ? 'disabled' : ''}>💾 保存为出战卡组</button>
+            <div class="db-actions-half">
+              <button id="db-btn-autofill" class="top-btn" ${isExact60 ? 'disabled' : ''}>自动补齐60</button>
+              <button id="db-btn-reset" class="top-btn">恢复官方默认</button>
+            </div>
+            <button id="db-btn-save" class="btn btn-primary db-save-btn" ${!isExact60 ? 'disabled' : ''}>保存并设为当前出战卡组</button>
           </div>
         </div>
       </div>
     `;
 
-    // 绑定事件
+    // 切换 5 套槽位
+    container.querySelectorAll('[data-slot-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        editingSlotIdx = Number(btn.dataset.slotIdx);
+        draftMap = { ...slotsData.slots[editingSlotIdx].map };
+        draftName = slotsData.slots[editingSlotIdx].name;
+        statusNote = '';
+        renderBuilderInto(container);
+      });
+    });
+
+    // 卡组名称输入
+    const nameInput = document.getElementById('db-name-input');
+    if (nameInput) {
+      nameInput.addEventListener('input', () => {
+        draftName = nameInput.value;
+      });
+    }
+
+    // 筛选
     container.querySelectorAll('[data-db-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         currentFilter = btn.dataset.dbFilter;
@@ -156,6 +328,7 @@ window.GameDeckBuilder = (function () {
       });
     });
 
+    // 增减张数
     container.querySelectorAll('[data-inc]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.inc;
@@ -179,6 +352,7 @@ window.GameDeckBuilder = (function () {
       });
     });
 
+    // 点缩略图进单卡大图鉴赏
     container.querySelectorAll('[data-inspect-id]').forEach((el) => {
       el.addEventListener('click', () => {
         const id = el.dataset.inspectId;
@@ -190,6 +364,41 @@ window.GameDeckBuilder = (function () {
       });
     });
 
+    // 复制分享卡组代码
+    document.getElementById('db-btn-export').addEventListener('click', () => {
+      if (!isValidDeckMap(draftMap)) return;
+      const code = encodeDeckCode(draftName, draftMap);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(code)
+          .then(() => {
+            statusNote = `已复制分享代码：${code}（可直接发给微信/QQ好友导入）`;
+            renderBuilderInto(container);
+          })
+          .catch(() => {
+            window.prompt('请全选复制下方卡组分享代码发给好友：', code);
+          });
+      } else {
+        window.prompt('请全选复制下方卡组分享代码发给好友：', code);
+      }
+    });
+
+    // 导入好友分享的卡组代码
+    document.getElementById('db-btn-import').addEventListener('click', () => {
+      const raw = window.prompt('请粘贴好友分享的《不朽之旅》卡组代码（IJ1-开头）：', '');
+      if (raw === null) return;
+      const res = decodeDeckCode(raw);
+      if (!res.ok) {
+        statusNote = `导入失败：${res.error}`;
+      } else {
+        draftMap = res.map;
+        if (res.name) draftName = res.name;
+        statusNote = `已成功导入【${draftName}】！点击下方保存即可写入当前槽位。`;
+      }
+      renderBuilderInto(container);
+    });
+
+    // 恢复默认 & 自动补齐
     document.getElementById('db-btn-reset').addEventListener('click', () => {
       draftMap = starterMap();
       statusNote = '已重置为 1.0.0 官方满编 60 张卡组（点击保存生效）';
@@ -208,17 +417,26 @@ window.GameDeckBuilder = (function () {
       renderBuilderInto(container);
     });
 
+    // 保存并设为当前出战槽位
     document.getElementById('db-btn-save').addEventListener('click', () => {
       if (!isValidDeckMap(draftMap)) return;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(draftMap));
-        statusNote = '✅ 已保存！下一局人机对战将使用这套 60 张自定义卡组！';
-      } catch (_) {
-        statusNote = '✅ 本次会话已应用这套 60 张自定义卡组！';
-      }
+      const cleanName = (draftName || `自定义卡组 ${editingSlotIdx + 1}`).trim().slice(0, 14);
+      slotsData.slots[editingSlotIdx] = { name: cleanName, map: { ...draftMap } };
+      slotsData.activeSlot = editingSlotIdx;
+      draftName = cleanName;
+      saveSlotsData(slotsData);
+      statusNote = `已保存【${cleanName}】至槽位 ${editingSlotIdx + 1}，并设为当前出战卡组！`;
       renderBuilderInto(container);
     });
   }
 
-  return { getActiveDeckList, renderBuilderInto };
+  return {
+    getActiveDeckList,
+    getActiveDeckInfo,
+    getSlotsSummary,
+    setActiveSlot,
+    encodeDeckCode,
+    decodeDeckCode,
+    renderBuilderInto
+  };
 })();

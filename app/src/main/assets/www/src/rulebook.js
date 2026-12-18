@@ -169,13 +169,14 @@ window.GameRulebook = (function () {
 
     const cardsHtml = items
       .map(({ def, count }, idx) => {
+        const FI = window.GameIcons;
         const rarity = RARITIES[def.rarity];
         const costParts = [];
-        if (def.reserves > 0) costParts.push(`🪙${def.reserves}`);
-        if (def.mana > 0 || def.type === 'spell') costParts.push(`💧${def.mana}`);
+        if (def.reserves > 0) costParts.push(`${FI.svg('reserves', 'fi-xs')}${def.reserves}`);
+        if (def.mana > 0 || def.type === 'spell') costParts.push(`${FI.svg('mana', 'fi-xs')}${def.mana}`);
         const stats =
           def.type !== 'spell'
-            ? `❤️${def.hp} ⚔️${def.atk} 🎯${def.range}${def.moveRange > 1 ? ` 🥾${def.moveRange}` : ''}`
+            ? `${FI.svg('hp', 'fi-xs')}${def.hp} ${FI.svg('atk', 'fi-xs')}${def.atk} ${FI.svg('range', 'fi-xs')}${def.range}${def.moveRange > 1 ? ` ${FI.svg('move', 'fi-xs')}${def.moveRange}` : ''}`
             : '法术牌';
         const artStyle = def.image ? `style="background-image:url('${def.image}')"` : '';
         return `
@@ -237,14 +238,15 @@ window.GameRulebook = (function () {
       .map((k) => `<div class="detail-kw"><strong>【${KEYWORDS[k].name}】</strong>：${KEYWORDS[k].desc}</div>`)
       .join('');
 
+    const FI = window.GameIcons;
     const statsRows = [];
-    statsRows.push(`<div class="detail-stat-cell"><span>消耗</span><strong>${def.reserves > 0 ? `🪙${def.reserves}` : ''}${def.reserves > 0 && def.mana > 0 ? ' + ' : ''}${def.mana > 0 || def.type === 'spell' ? `💧${def.mana}` : ''}${def.reserves === 0 && def.mana === 0 && def.type !== 'spell' ? '0费' : ''}</strong></div>`);
+    statsRows.push(`<div class="detail-stat-cell"><span>消耗</span><strong>${def.reserves > 0 ? `${FI.svg('reserves', 'fi-xs')}${def.reserves}` : ''}${def.reserves > 0 && def.mana > 0 ? ' + ' : ''}${def.mana > 0 || def.type === 'spell' ? `${FI.svg('mana', 'fi-xs')}${def.mana}` : ''}${def.reserves === 0 && def.mana === 0 && def.type !== 'spell' ? '0费' : ''}</strong></div>`);
     statsRows.push(`<div class="detail-stat-cell"><span>卡组携带</span><strong>${count > 0 ? `${count} 张（上限${rarity.limit}）` : '技能衍生'}</strong></div>`);
     if (def.type !== 'spell') {
-      statsRows.push(`<div class="detail-stat-cell"><span>❤️ 生命值</span><strong>${def.hp}</strong></div>`);
-      statsRows.push(`<div class="detail-stat-cell"><span>⚔️ 攻击力</span><strong>${def.atk}</strong></div>`);
-      statsRows.push(`<div class="detail-stat-cell"><span>🎯 攻击距离</span><strong>${def.range}</strong></div>`);
-      statsRows.push(`<div class="detail-stat-cell"><span>🥾 行动距离</span><strong>${def.moveRange}</strong></div>`);
+      statsRows.push(`<div class="detail-stat-cell"><span>${FI.svg('hp', 'fi-xs')} 生命值</span><strong>${def.hp}</strong></div>`);
+      statsRows.push(`<div class="detail-stat-cell"><span>${FI.svg('atk', 'fi-xs')} 攻击力</span><strong>${def.atk}</strong></div>`);
+      statsRows.push(`<div class="detail-stat-cell"><span>${FI.svg('range', 'fi-xs')} 攻击距离</span><strong>${def.range}</strong></div>`);
+      statsRows.push(`<div class="detail-stat-cell"><span>${FI.svg('move', 'fi-xs')} 行动距离</span><strong>${def.moveRange}</strong></div>`);
     }
     if (def.buildTime) {
       statsRows.push(`<div class="detail-stat-cell"><span>🏗️ 修建时间</span><strong>${def.buildTime} 回合</strong></div>`);

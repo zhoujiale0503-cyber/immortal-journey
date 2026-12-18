@@ -25,19 +25,20 @@
     <!-- 顶端导航栏：Logo + 卡组/规则书/教程/设置 -->
     <header class="home-top-bar">
       <div class="home-logo">
-        <span class="home-logo-icon">⚔️</span>
+        <span class="home-logo-icon"><i data-fi="atk" data-fi-size="fi-lg"></i></span>
         <div>
           <div class="home-logo-title">不朽之旅 <span class="home-logo-ver">v1.0.0</span></div>
           <div class="home-logo-sub">IMMORTAL JOURNEY · 五线战术卡牌</div>
         </div>
       </div>
       <nav class="home-top-nav">
-        <button id="home-btn-builder" class="home-nav-btn">🛠️ 卡组构筑</button>
-        <button id="home-btn-deck" class="home-nav-btn">🖼️ 全卡图鉴</button>
-        <button id="home-btn-rules" class="home-nav-btn">📖 规则书</button>
-        <button id="home-btn-tutorial" class="home-nav-btn">🎓 新手教程</button>
-        <button id="home-btn-bgm" class="home-nav-btn">🎵 音乐: 开</button>
-        <button id="home-btn-settings" class="home-nav-btn">⚙️ 设置</button>
+        <button id="home-btn-builder" class="home-nav-btn"><i data-fi="builder"></i> 卡组构筑</button>
+        <button id="home-btn-deck" class="home-nav-btn"><i data-fi="gallery"></i> 全卡图鉴</button>
+        <button id="home-btn-rules" class="home-nav-btn"><i data-fi="rules"></i> 规则书</button>
+        <button id="home-btn-tutorial" class="home-nav-btn"><i data-fi="tutorial"></i> 新手教程</button>
+        <button id="home-btn-bgm" class="home-nav-btn"><i data-fi="music"></i> 音乐: 开</button>
+        <button id="home-btn-settings" class="home-nav-btn"><i data-fi="settings"></i> 设置</button>
+        <button id="home-profile-btn" class="home-profile-pill" title="指挥官登录 / 爵位挑战 / 生涯战绩"></button>
       </nav>
     </header>
 
@@ -65,7 +66,7 @@
             <li><strong>全卡写实油画卡面</strong>：22 张全新写实奇幻卡面原画、四档黄铜/宝石/雕花/黄金稀有度边框全部实装。</li>
             <li><strong>写实奇幻沙盘</strong>：橡木战棋桌面、6 种随机写实地形与 4 位英雄盾徽立绘。</li>
             <li><strong>KARDS 式动态居中战线</strong>：支持自由插入相邻位、扇形握牌与飞牌突刺动画。</li>
-            <li><strong>大魔法师互动新手教程</strong>：7 步实战演练，跟着大魔法师 2 分钟上手！</li>
+            <li><strong>大魔法师互动新手教程</strong>：全新 8 步实战演练，手把手带你掌握拖拽出牌、弃法术回魔与底线反扑！</li>
           </ul>
         </div>
 
@@ -93,12 +94,12 @@
       <!-- 右下角：主行动按钮区（适配手机右手大拇指热区） -->
       <div class="home-cta-zone">
         <button id="home-btn-tutorial-cta" class="home-secondary-cta">
-          <span>🎓 新手实战教程</span>
-          <small>7 步手把手演练 · 首次推荐</small>
+          <span><i data-fi="tutorial"></i> 新手实战教程</span>
+          <small>8 步手把手演练 · 首次推荐</small>
         </button>
         <button id="home-btn-play" class="home-primary-cta">
-          <span class="cta-main-text">⚔️ 开始对战</span>
-          <span class="cta-sub-text">选择英雄 · 人机匹配（60张完整卡组）</span>
+          <span class="cta-main-text"><i data-fi="atk" data-fi-size="fi-lg"></i> 开始对战</span>
+          <span class="cta-sub-text">选择英雄与爵位 AI · 60 张完整卡组</span>
         </button>
       </div>
     </div>
@@ -111,18 +112,18 @@
     <!-- 顶部轻量化工具栏 -->
     <header class="top-bar">
       <div class="brand">
-        <button id="btn-back-home" class="top-btn home-back-btn">🏠 主界面</button>
-        <span>⚔️ 不朽之旅</span>
+        <button id="btn-back-home" class="top-btn home-back-btn"><i data-fi="home"></i> 主界面</button>
+        <span><i data-fi="atk"></i> 不朽之旅</span>
         <span class="brand-ver">v1.0.0</span>
       </div>
       <div id="action-prompt" class="top-prompt">请选择参战英雄，开启战局。</div>
       <div class="hud-right">
-        <button id="btn-confirm-cast" class="btn btn-cast hidden">✨ 确认释放法术</button>
+        <button id="btn-confirm-cast" class="btn btn-cast hidden"><i data-fi="skill"></i> 确认释放法术</button>
         <button id="btn-cancel-action" class="btn btn-cancel hidden">✖ 取消</button>
-        <button id="btn-bgm-ingame" class="top-btn">🎵 音乐: 开</button>
-        <button id="btn-rules" class="top-btn">📖 规则书</button>
-        <button id="btn-settings-ingame" class="top-btn">⚙️ 设置</button>
-        <button id="btn-restart" class="top-btn">🔄 重开</button>
+        <button id="btn-bgm-ingame" class="top-btn"><i data-fi="music"></i> 音乐: 开</button>
+        <button id="btn-rules" class="top-btn"><i data-fi="rules"></i> 规则书</button>
+        <button id="btn-settings-ingame" class="top-btn"><i data-fi="settings"></i> 设置</button>
+        <button id="btn-restart" class="top-btn"><i data-fi="flip"></i> 重开</button>
       </div>
     </header>
 
@@ -133,7 +134,7 @@
       </div>
       <div class="tut-speech-bubble">
         <div class="tut-bubble-head">
-          <span id="tut-step-badge" class="tut-step-badge">步骤 1 / 7</span>
+          <span id="tut-step-badge" class="tut-step-badge">步骤 1 / 8</span>
           <button id="btn-exit-tutorial" class="top-btn tut-exit-btn">退出教程</button>
         </div>
         <div id="tut-title" class="tut-title"></div>
@@ -141,14 +142,15 @@
       </div>
     </div>
 
-    <!-- KARDS 风格手机端顶部超紧凑状态条（仅窄屏/手机显示） -->
+    <!-- 手机端顶部紧凑状态条（非横屏时收纳全部资源，绝不遮挡手牌） -->
     <div id="mobile-hud-top" class="mobile-hud-top">
       <span id="mob-round" class="mob-chip">R1</span>
-      <span id="mob-rhythm" class="mob-chip">抽2:2T · 轮转:5T</span>
-      <span id="mob-enemy-info" class="mob-chip">敌🪙0 💧0 📚57 🃏3</span>
+      <span id="mob-rhythm" class="mob-chip">抽2:2T · 轮:5T</span>
+      <span id="mob-enemy-info" class="mob-chip">敌 0/0</span>
+      <span id="mob-my-res-top" class="mob-chip mob-chip-mine">我 0/0</span>
       <div class="mob-top-btns">
-        <button id="mob-btn-grave" class="mob-mini-btn">🪦<span id="mob-grave-cnt">0</span></button>
-        <button id="mob-btn-log" class="mob-mini-btn">📜战报</button>
+        <button id="mob-btn-grave" class="mob-mini-btn"><i data-fi="grave" data-fi-size="fi-xs"></i><span id="mob-grave-cnt">0</span></button>
+        <button id="mob-btn-log" class="mob-mini-btn"><i data-fi="rules" data-fi-size="fi-xs"></i>战报</button>
       </div>
     </div>
 
@@ -157,7 +159,7 @@
       <!-- 左侧木桌信息牌：牌堆 / 公共墓地 / 回合与双节奏 -->
       <aside class="side-column side-left">
         <div class="plaque plaque-deck" id="plaque-deck">
-          <div class="plaque-title">📚 双方牌堆</div>
+          <div class="plaque-title"><i data-fi="deck"></i> 双方牌堆</div>
           <div class="deck-counters">
             <div class="deck-row">
               <span>敌方牌库</span>
@@ -181,7 +183,7 @@
         </div>
 
         <button class="plaque plaque-graveyard" id="btn-graveyard" title="点击查看公共墓地卡牌顺序">
-          <div class="plaque-title">🪦 公共墓地</div>
+          <div class="plaque-title"><i data-fi="grave"></i> 公共墓地</div>
           <div class="grave-big-num" id="hud-graveyard-count">0</div>
           <div class="plaque-foot">点击检视阵亡牌</div>
         </button>
@@ -200,12 +202,12 @@
       <section class="table-center">
         <div class="hero-crest-row hero-crest-top">
           <div class="hero-side-chip" id="ai-side-res">
-            <span>🪙 <strong id="ai-res-val">0</strong>/20</span>
-            <span>💧 <strong id="ai-mana-val">0</strong>/5</span>
+            <span><i data-fi="reserves" data-fi-size="fi-xs"></i> <strong id="ai-res-val">0</strong>/20</span>
+            <span><i data-fi="mana" data-fi-size="fi-xs"></i> <strong id="ai-mana-val">0</strong>/5</span>
           </div>
           <div id="ai-hero-bar" class="hero-crest crest-ai" title="敌方英雄格（第0行）"></div>
           <div class="hero-side-chip" id="ai-side-skill">
-            <span id="ai-skill-label">⚡ 技能就绪</span>
+            <span id="ai-skill-label"><i data-fi="skill" data-fi-size="fi-xs"></i> 技能就绪</span>
           </div>
         </div>
 
@@ -215,15 +217,15 @@
 
         <div class="hero-crest-row hero-crest-bottom">
           <button id="btn-hero-skill" class="hero-power-btn" disabled>
-            <span class="hp-icon">⚡</span>
+            <span class="hp-icon"><i data-fi="skill"></i></span>
             <span class="hp-text">英雄技能</span>
           </button>
 
           <div id="player-hero-bar" class="hero-crest crest-player" title="己方英雄格（第6行）"></div>
 
           <div class="player-action-cluster">
-            <button id="btn-discard-mode" class="tact-btn btn-discard" disabled>🗑️ 弃牌转化</button>
-            <button id="btn-end-turn" class="tact-btn btn-end" disabled>⏭️ 结束回合</button>
+            <button id="btn-discard-mode" class="tact-btn btn-discard" disabled><i data-fi="discard" data-fi-size="fi-xs"></i> 弃牌转化</button>
+            <button id="btn-end-turn" class="tact-btn btn-end" disabled><i data-fi="endturn" data-fi-size="fi-xs"></i> 结束回合</button>
           </div>
         </div>
       </section>
@@ -232,7 +234,7 @@
       <aside class="side-column side-right">
         <div class="plaque plaque-reserves">
           <div class="plaque-head-row">
-            <span class="plaque-title">🪙 预备兵</span>
+            <span class="plaque-title"><i data-fi="reserves" data-fi-size="fi-md"></i> 预备兵</span>
             <span class="res-big"><strong id="hud-player-reserves">0</strong><small>/20</small></span>
           </div>
           <div class="res-bar-track">
@@ -243,7 +245,7 @@
 
         <div class="plaque plaque-mana">
           <div class="plaque-head-row">
-            <span class="plaque-title">💧 魔力</span>
+            <span class="plaque-title"><i data-fi="mana" data-fi-size="fi-md"></i> 魔力</span>
             <span class="mana-big"><strong id="hud-player-mana">0</strong><small>/5</small></span>
           </div>
           <div id="hud-mana-gems" class="mana-gems-row"></div>
@@ -252,8 +254,8 @@
 
         <div class="plaque plaque-drawer">
           <div class="drawer-tabs">
-            <button class="drawer-tab active" data-tab="inspector">🔍 详情</button>
-            <button class="drawer-tab" data-tab="log">📜 战报</button>
+            <button class="drawer-tab active" data-tab="inspector"><i data-fi="gallery" data-fi-size="fi-xs"></i> 详情</button>
+            <button class="drawer-tab" data-tab="log"><i data-fi="rules" data-fi-size="fi-xs"></i> 战报</button>
           </div>
           <div id="inspector-body" class="drawer-pane active">
             <div class="inspector-empty">悬停或点击任意卡牌、场上单位、战线地形或英雄查看详细规则与数值。</div>
@@ -263,11 +265,11 @@
       </aside>
     </main>
 
-    <!-- KARDS 风格手机端底部资源条（仅窄屏/手机显示） -->
+    <!-- 手机端辅助资源条（保留元素供脚本同步，横屏下由右侧独立栏展示，绝不覆盖手牌） -->
     <div id="mobile-res-strip" class="mobile-res-strip">
-      <span class="mob-res-pill">🪙 <strong id="mob-p-res">0</strong>/20</span>
-      <span class="mob-res-pill">💧 <strong id="mob-p-mana">0</strong>/5</span>
-      <span class="mob-res-pill">📚 <strong id="mob-p-deck">57</strong> · 🃏 <strong id="mob-p-hand">3</strong>/12</span>
+      <span class="mob-res-pill"><i data-fi="reserves" data-fi-size="fi-xs"></i> <strong id="mob-p-res">0</strong>/20</span>
+      <span class="mob-res-pill"><i data-fi="mana" data-fi-size="fi-xs"></i> <strong id="mob-p-mana">0</strong>/5</span>
+      <span class="mob-res-pill"><i data-fi="deck" data-fi-size="fi-xs"></i> <strong id="mob-p-deck">57</strong> · <strong id="mob-p-hand">3</strong>/12</span>
     </div>
 
     <!-- 底部扇形握持手牌区 -->
@@ -346,11 +348,14 @@
       <div class="setup-section-title">2. 选择 AI 对手英雄</div>
       <div id="setup-ai-heroes" class="hero-pick-grid"></div>
 
-      <div class="setup-section-title">3. 选择 AI 对手爵位难度</div>
+      <div class="setup-section-title">3. 选择出战卡组槽位（共 5 套）</div>
+      <div id="setup-deck-slots" class="setup-deck-row"></div>
+
+      <div class="setup-section-title">4. 选择 AI 对手爵位难度</div>
       <div id="setup-ai-difficulty" class="diff-pick-row"></div>
       <div id="setup-ai-diff-desc" class="diff-pick-desc"></div>
 
-      <div class="setup-section-title">4. 预先行动权（开局先手）</div>
+      <div class="setup-section-title">5. 预先行动权（开局先手）</div>
       <div class="order-row">
         <button class="order-btn" data-order="random">🎲 随机掷硬币</button>
         <button class="order-btn" data-order="player">🟢 我方先手</button>
@@ -463,6 +468,28 @@
     </div>
   </div>
 
+  <!-- 6.6 指挥官个人信息 / 登录端 / 单机爵位挑战与战绩统计弹窗 -->
+  <div id="profile-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="crown"></i> 指挥官档案 · 爵位挑战与账号登录</div>
+        <button class="top-btn" data-close-modal="profile-modal">关闭</button>
+      </div>
+      <div id="profile-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- 6.7 手机横屏/桌面长按快速卡牌详情浮窗 -->
+  <div id="quick-inspect-modal" class="modal-backdrop hidden" style="z-index: 130;">
+    <div class="modal-box quick-inspect-box">
+      <div class="modal-header">
+        <div id="qi-title" class="modal-title">卡牌详情</div>
+        <button class="top-btn" data-close-modal="quick-inspect-modal">关闭</button>
+      </div>
+      <div id="qi-body"></div>
+    </div>
+  </div>
+
   <!-- 7. 设置弹窗 -->
   <div id="settings-modal" class="modal-backdrop hidden">
     <div class="modal-box modal-sm">
@@ -499,7 +526,7 @@
         <div class="setting-row">
           <div>
             <div class="setting-label">🎓 实战新手教程</div>
-            <div class="setting-desc">随时重温 7 步互动教学关卡</div>
+            <div class="setting-desc">随时重温全新 8 步现行规则互动教学关卡</div>
           </div>
           <button id="setting-launch-tutorial" class="top-btn">开始教程</button>
         </div>
@@ -522,11 +549,13 @@
     </div>
   </div>
 
+  <script src="src/icons.js"></script>
   <script src="src/audio.js"></script>
   <script src="src/cards.js"></script>
   <script src="src/engine.js"></script>
   <script src="src/ai.js"></script>
   <script src="src/rulebook.js"></script>
+  <script src="src/profile.js"></script>
   <script src="src/deckbuilder.js"></script>
   <script src="src/tutorial.js"></script>
   <script src="src/ui.js"></script>

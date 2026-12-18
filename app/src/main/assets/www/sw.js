@@ -1,16 +1,18 @@
 // 不朽之旅 v1.0.0 - PWA 离线缓存 Service Worker（支持手机端安装到桌面后离线全屏运行）
-const CACHE_NAME = 'immortal-journey-v1.0.0-r2';
+const CACHE_NAME = 'immortal-journey-v1.0.0-r4';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './manifest.json',
+  './src/icons.js',
   './src/audio.js',
   './src/cards.js',
   './src/engine.js',
   './src/ai.js',
   './src/rulebook.js',
+  './src/profile.js',
   './src/deckbuilder.js',
   './src/tutorial.js',
   './src/ui.js',
