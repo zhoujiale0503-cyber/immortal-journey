@@ -3397,11 +3397,12 @@ body {
   background: rgba(6, 78, 59, 0.48);
 }
 
-/* 手机横屏专属自适应布局（覆盖所有安卓/苹果横屏手机：高度 <= 560px 且宽度 >= 560px） */
+/* 手机横屏专属自适应布局（覆盖所有安卓/苹果横屏手机，如 949x437 / 844x390 / 740x360） */
 @media (max-height: 560px) and (min-width: 560px) {
   .top-bar {
-    min-height: 30px;
-    padding: 2px 8px;
+    min-height: 28px;
+    height: 28px;
+    padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
     gap: 6px;
   }
 
@@ -3412,7 +3413,7 @@ body {
   }
 
   .brand {
-    font-size: 12px;
+    font-size: 11.5px;
     gap: 5px;
   }
 
@@ -3425,66 +3426,103 @@ body {
     display: none !important;
   }
 
-  /* 横屏保留左右超精简木桌边栏：费用与牌库全在左右两侧，彻底远离底部手牌！ */
+  /* 横屏三栏布局：左栏情报 + 中央五线战场 + 右栏费用与右手拇指操作按钮，绝不与手牌冲突 */
   .side-left,
   .side-right {
     display: flex !important;
+    flex-direction: column;
+    justify-content: flex-start !important;
     gap: 4px;
+    overflow: hidden;
   }
 
   .war-table-stage {
-    grid-template-columns: 118px minmax(0, 1fr) 124px !important;
+    grid-template-columns: 118px minmax(0, 1fr) 126px !important;
     gap: 6px !important;
-    padding: 2px 8px 78px !important;
+    padding: 2px max(8px, env(safe-area-inset-right)) 84px max(8px, env(safe-area-inset-left)) !important;
   }
 
   .plaque {
     padding: 4px 6px;
     border-radius: 7px;
+    flex-shrink: 0;
   }
 
   .plaque-title {
-    font-size: 10px;
+    font-size: 9.5px;
+    margin-bottom: 2px;
   }
 
   .plaque-foot {
-    display: none;
+    display: none !important;
+  }
+
+  .deck-counters {
+    gap: 1px;
   }
 
   .deck-row {
-    font-size: 10px;
+    font-size: 9.5px;
+    line-height: 1.25;
+  }
+
+  .deck-divider {
+    margin: 2px 0;
+  }
+
+  .plaque-graveyard {
+    padding: 3px 6px;
   }
 
   .grave-big-num {
-    font-size: 15px;
-    margin: 1px 0;
+    font-size: 14px;
+    margin: 0;
   }
 
   .turn-big {
-    font-size: 11.5px;
+    font-size: 11px;
   }
 
   .turn-status {
-    font-size: 9.5px;
-    padding: 1px 5px;
+    font-size: 9px;
+    padding: 1px 4px;
+    margin: 2px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .turn-rhythm-list {
+    gap: 2px;
   }
 
   .rhythm-chip {
-    font-size: 9px;
+    font-size: 8.5px;
     padding: 1px 4px;
+    line-height: 1.2;
   }
 
   .res-big,
   .mana-big {
-    font-size: 14px;
+    font-size: 13.5px;
+  }
+
+  .res-bar-track {
+    height: 5px;
+    margin-top: 2px;
+  }
+
+  .mana-gems-row {
+    gap: 4px;
+    margin-top: 2px;
   }
 
   .mana-gem {
-    width: 11px;
-    height: 11px;
+    width: 12px;
+    height: 12px;
   }
 
-  /* 横屏高度宝贵，隐藏右侧大检视抽屉以留出完整预备兵/魔力栏 */
+  /* 隐藏右侧大抽屉，腾出整个右下角给右手拇指操作按钮（英雄技能 / 弃牌转化 / 结束回合） */
   .plaque-drawer {
     display: none !important;
   }
@@ -3493,87 +3531,155 @@ body {
     gap: 2px;
   }
 
+  /* 上下英雄改为超紧凑横排条，绝不向下伸出挡住第 1 行 / 第 5 行 */
   .hero-crest-row {
-    min-height: 32px;
-    padding: 0 2px;
+    min-height: 24px;
+    height: 24px;
+    padding: 0 4px;
     gap: 6px;
+    margin: 0;
+  }
+
+  .hero-crest {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin: 0 !important;
+  }
+
+  .crest-shield {
+    width: 24px !important;
+    height: 24px !important;
+    border-width: 1.5px !important;
+  }
+
+  .crest-hp-gem {
+    position: static !important;
+    min-width: 20px;
+    height: 18px;
+    font-size: 10px;
+    margin-left: 2px;
+    border-width: 1px;
+  }
+
+  .crest-crown {
+    top: -8px !important;
+    left: -4px !important;
+    transform: scale(0.72);
+  }
+
+  .crest-ribbon {
+    position: static !important;
+    transform: none !important;
+    margin: 0 !important;
+    font-size: 10px;
+    padding: 1px 7px;
   }
 
   .hero-side-chip {
     display: flex !important;
-    font-size: 10px;
-    padding: 2px 7px;
+    font-size: 9.5px;
+    padding: 1px 6px;
     gap: 6px;
   }
 
-  .crest-shield {
-    width: 34px;
-    height: 34px;
-    border-width: 2px;
-  }
-
-  .crest-hp-gem {
-    min-width: 18px;
-    height: 18px;
-    font-size: 10px;
-    bottom: -4px;
-    right: -4px;
-  }
-
-  .crest-ribbon {
-    font-size: 9.5px;
-    padding: 0 6px;
-  }
-
-  .hero-power-btn {
-    padding: 3px 7px;
-    min-width: 78px;
-    font-size: 10px;
+  /* 把英雄技能、弃牌转化、结束回合固定到右下角空置拇指区（彻底脱离底部手牌！） */
+  #btn-hero-skill.hero-power-btn {
+    position: fixed;
+    right: max(8px, env(safe-area-inset-right));
+    bottom: 100px;
+    width: 124px;
+    min-width: 124px;
+    height: 36px;
+    padding: 4px 8px;
     flex-direction: row;
-    gap: 4px;
+    justify-content: center;
+    gap: 5px;
+    font-size: 11px;
+    z-index: 42;
+    border-radius: 9px;
   }
 
-  .hero-power-btn .hp-cost {
+  #btn-hero-skill .hp-cost {
     display: none;
   }
 
-  .tact-btn {
-    padding: 4px 8px;
-    font-size: 10px;
-    min-width: 66px;
+  .player-action-cluster {
+    position: fixed;
+    right: max(8px, env(safe-area-inset-right));
+    bottom: 10px;
+    width: 124px;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 42;
   }
 
+  .player-action-cluster .tact-btn {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    border-radius: 9px;
+  }
+
+  .player-action-cluster .btn-end {
+    padding: 9px 8px;
+    font-size: 12.5px;
+  }
+
+  /* 五线战场最大化高度：把战线丝带挪到左上角，彻底释放中央给单位卡！ */
   .scroll-board-frame {
     padding: 3px 5px;
+    border-radius: 9px;
   }
 
   .battlefield-grid {
-    gap: 2px;
+    gap: 3px;
   }
 
   .lane-ribbon {
+    top: 2px;
+    left: 6px;
+    transform: none !important;
     font-size: 8.5px;
-    padding: 0 6px;
-    top: 0;
+    padding: 1px 7px;
+    gap: 3px;
   }
 
   .lane-corner-meta {
+    top: auto !important;
+    left: auto !important;
+    right: 6px;
+    bottom: 2px;
     font-size: 8px;
-    padding: 0 4px;
-    bottom: 1px;
+    padding: 1px 5px;
+    height: auto;
   }
 
   .lane-stage {
-    gap: 6px;
-    padding: 9px 4px 4px;
+    gap: 12px;
+    padding: 2px 6px 4px !important;
   }
 
+  /* 场上竖版单位卡清晰完整展示（宽度放宽至 70px，两位数攻防徽章宽松不挤） */
   .board-unit {
-    width: 58px;
-    min-height: 44px;
-    max-height: 52px;
+    width: 70px;
+    height: 92% !important;
+    min-height: 42px !important;
+    max-height: 54px !important;
     border-radius: 6px;
     border-width: 2px !important;
+  }
+
+  .board-unit .frame-gem {
+    transform: scale(0.68);
+  }
+
+  .board-unit .gem-leg-crown,
+  .board-unit .gem-epic-top,
+  .board-unit .gem-rare-top {
+    transform: translateX(-50%) rotate(45deg) scale(0.68);
   }
 
   .unit-card-titlebar {
@@ -3581,109 +3687,184 @@ body {
   }
 
   .board-unit .unit-name {
-    font-size: 8px;
+    font-size: 8.5px;
+    line-height: 1.2;
+  }
+
+  .unit-top-badges {
+    top: 1px;
+    left: 2px;
+    gap: 1px;
+  }
+
+  .kw-chip {
+    font-size: 7px;
+    padding: 0 2.5px;
   }
 
   .unit-foot-bar {
-    left: -4px;
-    right: -4px;
-    bottom: -6px;
+    left: -5px;
+    right: -5px;
+    bottom: -5px;
   }
 
   .foot-medallion {
-    min-width: 17px;
-    height: 17px;
+    min-width: 18px;
+    height: 18px;
     font-size: 9.5px;
     border-width: 1.5px;
   }
 
   .foot-rng {
-    font-size: 7px;
+    font-size: 7.5px;
     padding: 0 3px;
   }
 
   .insert-slot {
-    width: 18px;
-    height: 40px;
+    width: 22px;
+    height: 82%;
   }
 
-  /* 底部手牌紧凑稳贴底边，悬停/点选清晰升起，绝不挡住英雄与操作按钮 */
+  /* 底部手牌紧凑优雅：与上方己方英雄条保留清晰呼吸间隙，完全不遮挡任何控件 */
   .hand-arc-dock {
-    bottom: -28px;
-    height: 104px;
+    left: 122px;
+    right: 136px;
+    bottom: -20px;
+    height: 86px;
+  }
+
+  .hand-fan {
+    padding: 0 12px 4px;
   }
 
   .hand-card {
-    width: 90px;
-    min-width: 90px;
-    height: 118px;
+    width: 80px;
+    min-width: 80px;
+    height: 92px;
     border-radius: 7px;
+    border-width: 2px !important;
   }
 
   .hand-card .card-art-frame {
-    height: 48px;
+    height: 46px;
     padding: 2px 3px;
   }
 
   .hand-card .card-body {
     padding: 2px 4px 3px;
+    justify-content: center;
+    gap: 1px;
   }
 
   .hand-card .card-title {
     font-size: 9.5px;
   }
 
+  /* 横屏小卡隐藏冗长小字说明（长按即可弹出高清详情浮窗），保持手牌干净锐利！ */
   .hand-card .card-desc {
-    font-size: 7.5px;
-    -webkit-line-clamp: 2;
+    display: none;
   }
 
   .hand-card .card-stats {
     font-size: 9px;
-    padding: 1px 4px;
+    padding: 1px 3px;
+  }
+
+  .hand-card .card-type-pill {
+    font-size: 7.5px;
+    padding: 0 3px;
+  }
+
+  .hand-card .cost-badge {
+    font-size: 8.5px;
+    padding: 0 3px;
   }
 
   .hand-fan .hand-card:hover,
   .hand-fan .hand-card.selected {
-    transform: translateY(-54px) rotate(0deg) scale(1.22) !important;
+    transform: translateY(-48px) rotate(0deg) scale(1.26) !important;
   }
 
-  /* 横屏大厅主界面适配（公告在左、开始对战在右下，不重叠） */
+  /* 横屏大厅主界面：顶部单行不换行、安全区防刘海遮挡、公告在左、开始对战在右下 */
   .home-top-bar {
-    padding: 5px 12px;
+    flex-wrap: nowrap !important;
+    padding: 5px max(12px, env(safe-area-inset-right)) 5px max(12px, env(safe-area-inset-left)) !important;
+    gap: 8px;
   }
-  .home-logo-title { font-size: 16px; }
-  .home-logo-sub { display: none; }
-  .home-nav-btn { padding: 4px 8px; font-size: 11px; }
+  .home-logo { flex-shrink: 0; gap: 6px; }
+  .home-logo-title { font-size: 15px; white-space: nowrap; }
+  .home-logo-ver { font-size: 10px; padding: 1px 5px; }
+  .home-logo-sub { display: none !important; }
+  .home-top-nav {
+    flex-wrap: nowrap !important;
+    gap: 5px;
+    overflow-x: auto;
+    align-items: center;
+  }
+  .home-nav-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .home-profile-pill {
+    padding: 2px 8px 2px 3px;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .prof-avatar-mini { width: 24px; height: 24px; }
+  .prof-pill-name { font-size: 11px; }
+  .prof-pill-sub { font-size: 9px; }
+
   .home-main-area {
     flex-direction: row !important;
     align-items: flex-end !important;
     justify-content: space-between !important;
-    padding: 8px 16px 12px !important;
+    padding: 8px max(18px, env(safe-area-inset-right)) 12px max(18px, env(safe-area-inset-left)) !important;
   }
   .home-bulletin-board {
     width: 54% !important;
-    max-width: 420px !important;
+    max-width: 440px !important;
     margin: auto 0 !important;
   }
+  .bulletin-header { padding: 6px 10px; }
+  .bulletin-title { font-size: 13px; }
   .bulletin-pane {
-    min-height: 96px !important;
-    max-height: 42vh !important;
+    min-height: 92px !important;
+    max-height: 44vh !important;
     padding: 8px 10px;
     font-size: 11px;
   }
   .home-cta-zone {
     width: auto !important;
+    gap: 8px;
   }
   .home-primary-cta {
     min-width: 196px !important;
     padding: 11px 20px !important;
   }
-  .cta-main-text { font-size: 17px !important; }
+  .cta-main-text { font-size: 18px !important; }
   .home-secondary-cta { padding: 6px 14px; font-size: 12px; }
 
+  /* 横屏 AI 居中亮牌适度缩放，不超出屏幕 */
+  .ai-reveal-dock {
+    top: 44%;
+    padding: 12px 18px;
+  }
   .ai-reveal-dock.show {
-    transform: translate(-50%, -50%) scale(0.74);
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+
+  /* 横屏模态弹窗（选英雄、构筑器、指挥官、规则书）留足高度与舒适滚动 */
+  .modal-box {
+    max-height: 92vh;
+    padding: 12px 14px;
+  }
+  .tutorial-coach-dock {
+    top: 32px;
+    left: 128px;
+    right: 136px;
+    max-width: none;
   }
 }
 
