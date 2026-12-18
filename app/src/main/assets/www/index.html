@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#140f0c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="不朽之旅" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <title>不朽之旅 v1.0.0 · 写实奇幻五线战术卡牌对战</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ======================================================================
+       一、游戏主界面（开始界面 / 大厅）
+       顶部：卡组、规则书、教程、设置 ｜ 左居中：醒目公告栏 ｜ 右下角：开始对战（手机拇指适配）
+       ====================================================================== -->
+  <section id="home-screen" class="home-screen">
+    <div class="home-vignette"></div>
+
+    <!-- 顶端导航栏：Logo + 卡组/规则书/教程/设置 -->
+    <header class="home-top-bar">
+      <div class="home-logo">
+        <span class="home-logo-icon">⚔️</span>
+        <div>
+          <div class="home-logo-title">不朽之旅 <span class="home-logo-ver">v1.0.0</span></div>
+          <div class="home-logo-sub">IMMORTAL JOURNEY · 五线战术卡牌</div>
+        </div>
+      </div>
+      <nav class="home-top-nav">
+        <button id="home-btn-builder" class="home-nav-btn">🛠️ 卡组构筑</button>
+        <button id="home-btn-deck" class="home-nav-btn">🖼️ 全卡图鉴</button>
+        <button id="home-btn-rules" class="home-nav-btn">📖 规则书</button>
+        <button id="home-btn-tutorial" class="home-nav-btn">🎓 新手教程</button>
+        <button id="home-btn-bgm" class="home-nav-btn">🎵 音乐: 开</button>
+        <button id="home-btn-settings" class="home-nav-btn">⚙️ 设置</button>
+      </nav>
+    </header>
+
+    <!-- 主体区：左居中醒目公告栏 + 右下角开始对战 -->
+    <div class="home-main-area">
+      <!-- 居中的左侧：醒目皇家战报 / 公告牌 -->
+      <aside class="home-bulletin-board">
+        <div class="bulletin-header">
+          <div class="bulletin-title-wrap">
+            <span class="bulletin-new-tag">NEW</span>
+            <span class="bulletin-title">📜 皇家战报 · 游戏公告</span>
+          </div>
+          <span class="bulletin-ver">v1.0.0 基创版</span>
+        </div>
+
+        <div class="bulletin-tabs">
+          <button class="bulletin-tab active" data-btab="news">📣 最新更新</button>
+          <button class="bulletin-tab" data-btab="balance">⚖️ 规则与平衡</button>
+          <button class="bulletin-tab" data-btab="tips">💡 制胜贴士</button>
+        </div>
+
+        <div id="btab-news" class="bulletin-pane active">
+          <div class="notice-highlight">🎉 欢迎来到《不朽之旅》v1.0.0 基创版！</div>
+          <ul class="notice-list">
+            <li><strong>全卡写实油画卡面</strong>：22 张全新写实奇幻卡面原画、四档黄铜/宝石/雕花/黄金稀有度边框全部实装。</li>
+            <li><strong>写实奇幻沙盘</strong>：橡木战棋桌面、6 种随机写实地形与 4 位英雄盾徽立绘。</li>
+            <li><strong>KARDS 式动态居中战线</strong>：支持自由插入相邻位、扇形握牌与飞牌突刺动画。</li>
+            <li><strong>大魔法师互动新手教程</strong>：7 步实战演练，跟着大魔法师 2 分钟上手！</li>
+          </ul>
+        </div>
+
+        <div id="btab-balance" class="bulletin-pane">
+          <div class="notice-highlight">⚖️ 1.0.0 核心规则与平衡定档</div>
+          <ul class="notice-list">
+            <li><strong>💧 弃法术回魔 / 弃部队回血</strong>：弃置法术手牌直接回复 <strong>1 点魔力</strong>（上限5），弃置部队/建筑回 1 血；手牌已有 <strong>4 张法术</strong>时不再抽获法术牌！</li>
+            <li><strong>🃏 五选三 & 进攻回合抽 2</strong>：开局改为 4 费优先【五选三】，每第 3 回合【预备攻击回合】改为抽 2 张。</li>
+            <li><strong>🔥 新增【底线反扑】</strong>：己方底线被敌占时，部队牌可发动免还击强攻，清线即顺势落位，未清线则消失。</li>
+            <li><strong>🧙‍♂️ 大魔法师 & 投石机</strong>：大魔法师改为每 3 己方回合回 1 魔；投石机实装【抛射】。</li>
+          </ul>
+        </div>
+
+        <div id="btab-tips" class="bulletin-pane">
+          <div class="notice-highlight">💡 新指挥官必看 4 条铁律</div>
+          <ul class="notice-list">
+            <li><strong>支持拖拽出牌与红线瞄准</strong>：手牌向上拖出或按住部队拖出红色瞄准箭头，松手即出击（也支持传统点选）。</li>
+            <li><strong>双节奏爆发窗</strong>：每第 3 回合抽 2 张；第 6 / 12 / 18 回合先后手永久轮转，后手方连动两回合！</li>
+            <li><strong>灵活弃牌转化</strong>：法术卡手就弃掉回 1 魔，缺血就弃部队回 1 血！</li>
+            <li><strong>独立卡组构筑器</strong>：点击顶部【🛠️ 卡组构筑】即可按 4/3/2/1 上限自由组 60 张卡组出战，【🖼️ 全卡图鉴】专注鉴赏原画与战术简评。</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- 右下角：主行动按钮区（适配手机右手大拇指热区） -->
+      <div class="home-cta-zone">
+        <button id="home-btn-tutorial-cta" class="home-secondary-cta">
+          <span>🎓 新手实战教程</span>
+          <small>7 步手把手演练 · 首次推荐</small>
+        </button>
+        <button id="home-btn-play" class="home-primary-cta">
+          <span class="cta-main-text">⚔️ 开始对战</span>
+          <span class="cta-sub-text">选择英雄 · 人机匹配（60张完整卡组）</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       二、实战对战界面（默认隐藏，进入对局或教程后展示）
+       ====================================================================== -->
+  <div id="game-screen" class="game-screen hidden">
+    <!-- 顶部轻量化工具栏 -->
+    <header class="top-bar">
+      <div class="brand">
+        <button id="btn-back-home" class="top-btn home-back-btn">🏠 主界面</button>
+        <span>⚔️ 不朽之旅</span>
+        <span class="brand-ver">v1.0.0</span>
+      </div>
+      <div id="action-prompt" class="top-prompt">请选择参战英雄，开启战局。</div>
+      <div class="hud-right">
+        <button id="btn-confirm-cast" class="btn btn-cast hidden">✨ 确认释放法术</button>
+        <button id="btn-cancel-action" class="btn btn-cancel hidden">✖ 取消</button>
+        <button id="btn-bgm-ingame" class="top-btn">🎵 音乐: 开</button>
+        <button id="btn-rules" class="top-btn">📖 规则书</button>
+        <button id="btn-settings-ingame" class="top-btn">⚙️ 设置</button>
+        <button id="btn-restart" class="top-btn">🔄 重开</button>
+      </div>
+    </header>
+
+    <!-- 大魔法师互动新手教程气泡引导（仅在教程模式下显示） -->
+    <div id="tutorial-bar" class="tutorial-coach-dock hidden">
+      <div class="tut-mage-portrait" style="background-image:url('assets/hero-archmage.jpg')">
+        <span class="tut-mage-name">大魔法师导师</span>
+      </div>
+      <div class="tut-speech-bubble">
+        <div class="tut-bubble-head">
+          <span id="tut-step-badge" class="tut-step-badge">步骤 1 / 7</span>
+          <button id="btn-exit-tutorial" class="top-btn tut-exit-btn">退出教程</button>
+        </div>
+        <div id="tut-title" class="tut-title"></div>
+        <div id="tut-detail" class="tut-detail"></div>
+      </div>
+    </div>
+
+    <!-- KARDS 风格手机端顶部超紧凑状态条（仅窄屏/手机显示） -->
+    <div id="mobile-hud-top" class="mobile-hud-top">
+      <span id="mob-round" class="mob-chip">R1</span>
+      <span id="mob-rhythm" class="mob-chip">抽2:2T · 轮转:5T</span>
+      <span id="mob-enemy-info" class="mob-chip">敌🪙0 💧0 📚57 🃏3</span>
+      <div class="mob-top-btns">
+        <button id="mob-btn-grave" class="mob-mini-btn">🪦<span id="mob-grave-cnt">0</span></button>
+        <button id="mob-btn-log" class="mob-mini-btn">📜战报</button>
+      </div>
+    </div>
+
+    <!-- 桌面沙盘主舞台 -->
+    <main class="war-table-stage">
+      <!-- 左侧木桌信息牌：牌堆 / 公共墓地 / 回合与双节奏 -->
+      <aside class="side-column side-left">
+        <div class="plaque plaque-deck" id="plaque-deck">
+          <div class="plaque-title">📚 双方牌堆</div>
+          <div class="deck-counters">
+            <div class="deck-row">
+              <span>敌方牌库</span>
+              <strong id="hud-ai-deck">60</strong>
+            </div>
+            <div class="deck-row">
+              <span>敌方手牌</span>
+              <strong id="hud-ai-hand">0</strong>
+            </div>
+            <div class="deck-divider"></div>
+            <div class="deck-row deck-mine">
+              <span>我方牌库</span>
+              <strong id="hud-player-deck">60</strong>
+            </div>
+            <div class="deck-row">
+              <span>我方手牌</span>
+              <strong id="hud-player-hand">0/12</strong>
+            </div>
+          </div>
+          <div id="hud-reshuffle-note" class="plaque-foot">首轮牌库进行中</div>
+        </div>
+
+        <button class="plaque plaque-graveyard" id="btn-graveyard" title="点击查看公共墓地卡牌顺序">
+          <div class="plaque-title">🪦 公共墓地</div>
+          <div class="grave-big-num" id="hud-graveyard-count">0</div>
+          <div class="plaque-foot">点击检视阵亡牌</div>
+        </button>
+
+        <div class="plaque plaque-turn">
+          <div class="turn-big" id="hud-round">第 <strong>1</strong> 回合</div>
+          <div id="hud-active-badge" class="turn-status pill-player">🟢 准备开局</div>
+          <div class="turn-rhythm-list">
+            <div id="hud-prep-badge" class="rhythm-chip">🔥 预备攻击(抽2): 2回合</div>
+            <div id="hud-flip-badge" class="rhythm-chip">🔄 动态轮转: 5回合</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 中央卷轴战场 + 上下突出英雄盾徽 -->
+      <section class="table-center">
+        <div class="hero-crest-row hero-crest-top">
+          <div class="hero-side-chip" id="ai-side-res">
+            <span>🪙 <strong id="ai-res-val">0</strong>/20</span>
+            <span>💧 <strong id="ai-mana-val">0</strong>/5</span>
+          </div>
+          <div id="ai-hero-bar" class="hero-crest crest-ai" title="敌方英雄格（第0行）"></div>
+          <div class="hero-side-chip" id="ai-side-skill">
+            <span id="ai-skill-label">⚡ 技能就绪</span>
+          </div>
+        </div>
+
+        <div class="scroll-board-frame">
+          <div id="battlefield-grid" class="battlefield-grid"></div>
+        </div>
+
+        <div class="hero-crest-row hero-crest-bottom">
+          <button id="btn-hero-skill" class="hero-power-btn" disabled>
+            <span class="hp-icon">⚡</span>
+            <span class="hp-text">英雄技能</span>
+          </button>
+
+          <div id="player-hero-bar" class="hero-crest crest-player" title="己方英雄格（第6行）"></div>
+
+          <div class="player-action-cluster">
+            <button id="btn-discard-mode" class="tact-btn btn-discard" disabled>🗑️ 弃牌转化</button>
+            <button id="btn-end-turn" class="tact-btn btn-end" disabled>⏭️ 结束回合</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧木桌信息牌：预备兵 / 魔力 / 详情与战报 -->
+      <aside class="side-column side-right">
+        <div class="plaque plaque-reserves">
+          <div class="plaque-head-row">
+            <span class="plaque-title">🪙 预备兵</span>
+            <span class="res-big"><strong id="hud-player-reserves">0</strong><small>/20</small></span>
+          </div>
+          <div class="res-bar-track">
+            <div id="hud-reserves-fill" class="res-bar-fill" style="width: 0%"></div>
+          </div>
+          <div id="hud-reserves-next" class="plaque-foot">下回合补给 +2（不清空）</div>
+        </div>
+
+        <div class="plaque plaque-mana">
+          <div class="plaque-head-row">
+            <span class="plaque-title">💧 魔力</span>
+            <span class="mana-big"><strong id="hud-player-mana">0</strong><small>/5</small></span>
+          </div>
+          <div id="hud-mana-gems" class="mana-gems-row"></div>
+          <div id="hud-mana-pending" class="plaque-foot">通过卡牌与特效获取</div>
+        </div>
+
+        <div class="plaque plaque-drawer">
+          <div class="drawer-tabs">
+            <button class="drawer-tab active" data-tab="inspector">🔍 详情</button>
+            <button class="drawer-tab" data-tab="log">📜 战报</button>
+          </div>
+          <div id="inspector-body" class="drawer-pane active">
+            <div class="inspector-empty">悬停或点击任意卡牌、场上单位、战线地形或英雄查看详细规则与数值。</div>
+          </div>
+          <div id="battle-log" class="drawer-pane battle-log"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- KARDS 风格手机端底部资源条（仅窄屏/手机显示） -->
+    <div id="mobile-res-strip" class="mobile-res-strip">
+      <span class="mob-res-pill">🪙 <strong id="mob-p-res">0</strong>/20</span>
+      <span class="mob-res-pill">💧 <strong id="mob-p-mana">0</strong>/5</span>
+      <span class="mob-res-pill">📚 <strong id="mob-p-deck">57</strong> · 🃏 <strong id="mob-p-hand">3</strong>/12</span>
+    </div>
+
+    <!-- 底部扇形握持手牌区 -->
+    <section class="hand-arc-dock">
+      <div id="player-hand" class="hand-fan"></div>
+    </section>
+  </div>
+
+  <!-- 移动端折叠战报/详情抽屉 -->
+  <div id="mobile-drawer-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <div class="modal-title">📜 实时战报与详情</div>
+        <button class="top-btn" data-close-modal="mobile-drawer-modal">关闭</button>
+      </div>
+      <div id="mobile-log-mirror" class="battle-log" style="max-height:55vh;"></div>
+    </div>
+  </div>
+
+  <!-- AI 出牌/施法亮牌展示浮窗 -->
+  <div id="ai-reveal-dock" class="ai-reveal-dock hidden"></div>
+
+  <!-- 炉石 / KARDS 级动态弯曲瞄准箭头 + 符文光翼 + 锁定准星层 -->
+  <svg id="aim-arrow-svg" class="aim-arrow-svg hidden">
+    <defs>
+      <filter id="aim-glow-filter" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="4.5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <path id="aim-arrow-glow" class="aim-path-glow" d="" />
+    <path id="aim-arrow-core" class="aim-path-core" d="" />
+    <g id="aim-chevrons-layer"></g>
+    <g id="aim-origin-group">
+      <circle id="aim-origin-outer" r="14" cx="0" cy="0" fill="none" stroke-width="2.5" opacity="0.7" />
+      <circle id="aim-origin-inner" r="6" cx="0" cy="0" />
+    </g>
+    <g id="aim-reticle-group">
+      <circle class="aim-reticle-ring" r="22" cx="0" cy="0" fill="none" stroke-width="2" stroke-dasharray="10 7" />
+      <line x1="-29" y1="0" x2="-15" y2="0" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="15" y1="0" x2="29" y2="0" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="0" y1="-29" x2="0" y2="-15" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="0" y1="15" x2="0" y2="29" stroke-width="2.2" stroke-linecap="round" />
+    </g>
+    <g id="aim-head-group" filter="url(#aim-glow-filter)">
+      <path id="aim-head-outer" d="M 14 0 L -15 -14 L -8 0 L -15 14 Z" stroke="#180e0a" stroke-width="2.5" stroke-linejoin="round" />
+      <path id="aim-head-inner" d="M 8 0 L -8 -7 L -4 0 L -8 7 Z" fill="#fffbeb" opacity="0.88" />
+    </g>
+  </svg>
+
+  <!-- 飞牌 / 施法 / 突袭特效层 -->
+  <div id="fx-layer" class="fx-layer"></div>
+
+  <!-- 回合与大事件横幅 -->
+  <div id="turn-banner" class="turn-banner"></div>
+
+  <!-- ======================================================================
+       三、通用模态弹窗（选英雄、七选五、塑造、墓地、完整规则书、卡组图鉴、设置、结算）
+       ====================================================================== -->
+
+  <!-- 1. 开局选英雄模态框 -->
+  <div id="setup-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">⚔️ 匹配设置 · 选择参战英雄</div>
+        <button class="top-btn" data-close-modal="setup-modal">返回</button>
+      </div>
+      <div class="modal-sub">支持在【卡组构筑器】中自定义 60 张出战卡组；开始前可自由挑选英雄与开局先后手。</div>
+
+      <div class="setup-section-title">1. 选择我方英雄</div>
+      <div id="setup-player-heroes" class="hero-pick-grid"></div>
+
+      <div class="setup-section-title">2. 选择 AI 对手英雄</div>
+      <div id="setup-ai-heroes" class="hero-pick-grid"></div>
+
+      <div class="setup-section-title">3. 选择 AI 对手爵位难度</div>
+      <div id="setup-ai-difficulty" class="diff-pick-row"></div>
+      <div id="setup-ai-diff-desc" class="diff-pick-desc"></div>
+
+      <div class="setup-section-title">4. 预先行动权（开局先手）</div>
+      <div class="order-row">
+        <button class="order-btn" data-order="random">🎲 随机掷硬币</button>
+        <button class="order-btn" data-order="player">🟢 我方先手</button>
+        <button class="order-btn" data-order="ai">🔴 敌方先手</button>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-setup-open-builder" class="top-btn" style="margin-right:auto;">🛠️ 调整 60 张出战卡组</button>
+        <button class="top-btn" data-close-modal="setup-modal">取消</button>
+        <button id="btn-start-match" class="btn btn-primary">🚀 进入起手调度（五选三）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 五选三起手调度模态框 -->
+  <div id="mulligan-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">🃏 初始手牌调度（五选三）</div>
+        <span class="pill">已选：<strong id="mulligan-count">3 / 3</strong></span>
+      </div>
+      <div id="mulligan-order-hint" class="modal-sub"></div>
+      <div id="mulligan-cards" class="mulligan-grid"></div>
+      <div class="modal-footer">
+        <button id="btn-mulligan-confirm" class="btn btn-primary">✅ 确认起手并开战（剩余 2 张洗回牌堆）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 塑造：选择 0 费衍生地形牌 -->
+  <div id="shape-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <div class="modal-title">🗺️ 【塑造】选择一张 0 费衍生地形牌</div>
+      </div>
+      <div class="modal-sub">选中的地形牌消耗为 0 魔力，加入手牌后可施加至任意战线（按开局基座自动合成二类地形或还原），使用后直接消失。</div>
+      <div class="shape-grid">
+        <button class="shape-choice-btn" data-terrain="mountain">
+          <span class="shape-icon">⛰️</span>
+          <span class="shape-name">山地</span>
+          <span class="shape-hint">+平原=丘陵<br />+森林=山林</span>
+        </button>
+        <button class="shape-choice-btn" data-terrain="plains">
+          <span class="shape-icon">🌾</span>
+          <span class="shape-name">平原</span>
+          <span class="shape-hint">+山地=丘陵<br />+森林=林地</span>
+        </button>
+        <button class="shape-choice-btn" data-terrain="forest">
+          <span class="shape-icon">🌲</span>
+          <span class="shape-name">森林</span>
+          <span class="shape-hint">+平原=林地<br />+山地=山林</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 公共墓地查看器 -->
+  <div id="graveyard-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">🪦 公共墓地</div>
+        <button class="top-btn" data-close-modal="graveyard-modal">关闭</button>
+      </div>
+      <div id="graveyard-subtitle" class="modal-sub"></div>
+      <div id="graveyard-list" class="graveyard-grid"></div>
+    </div>
+  </div>
+
+  <!-- 5. 完整 1.0.0 规则书弹窗 -->
+  <div id="rules-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <div class="modal-title">📖 《不朽之旅》1.0.0 完整规则书</div>
+        <button class="top-btn" data-close-modal="rules-modal">关闭</button>
+      </div>
+      <div id="rules-content"></div>
+    </div>
+  </div>
+
+  <!-- 6. 1.0.0 全卡图鉴弹窗（独立入口，专注原画与简评鉴赏） -->
+  <div id="deck-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <div class="modal-title">🖼️ 《不朽之旅》1.0.0 全卡图鉴</div>
+        <button class="top-btn" data-close-modal="deck-modal">关闭</button>
+      </div>
+      <div id="deck-viewer-content"></div>
+    </div>
+  </div>
+
+  <!-- 6.2 独立 60 张卡组构筑器弹窗 -->
+  <div id="deckbuilder-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <div class="modal-title">🛠️ 60 张自定义卡组构筑器</div>
+        <button class="top-btn" data-close-modal="deckbuilder-modal">关闭</button>
+      </div>
+      <div id="deckbuilder-content"></div>
+    </div>
+  </div>
+
+  <!-- 6.5 卡牌图鉴单卡高清鉴赏弹窗（左原画 + 右数值与战术简评） -->
+  <div id="card-detail-modal" class="modal-backdrop hidden" style="z-index: 125;">
+    <div class="modal-box modal-detail">
+      <div class="modal-header">
+        <div class="modal-title">🖼️ 卡牌详情鉴赏</div>
+        <button class="top-btn" data-close-modal="card-detail-modal">返回图鉴</button>
+      </div>
+      <div id="card-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- 7. 设置弹窗 -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ 游戏设置</div>
+        <button class="top-btn" data-close-modal="settings-modal">关闭</button>
+      </div>
+      <div class="settings-list">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">🎵 背景音乐（大厅 / 战斗）</div>
+            <div class="setting-desc">开启或关闭中世纪奇幻竖琴大厅音乐与行军战鼓对局配乐</div>
+          </div>
+          <button id="setting-toggle-bgm" class="top-btn">🎵 已开启</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">🔊 卡牌、技能与按钮音效</div>
+            <div class="setting-desc">开启或关闭全 25 张卡专属音效、英雄大招与 UI 按钮反馈声</div>
+          </div>
+          <button id="setting-toggle-sfx" class="top-btn">🔊 已开启</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">⚡ 动画与 AI 出牌展示速度</div>
+            <div class="setting-desc">调节 AI 亮牌停留、飞牌与攻击动画的播放节奏（慢 / 中 / 快）</div>
+          </div>
+          <div class="speed-seg-group" id="setting-speed-group">
+            <button class="speed-seg-btn" data-speed="slow">🐢 慢速</button>
+            <button class="speed-seg-btn" data-speed="medium">🎬 中速</button>
+            <button class="speed-seg-btn" data-speed="fast">⚡ 快速</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">🎓 实战新手教程</div>
+            <div class="setting-desc">随时重温 7 步互动教学关卡</div>
+          </div>
+          <button id="setting-launch-tutorial" class="top-btn">开始教程</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. 对局 / 教程结算弹窗 -->
+  <div id="gameover-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <div id="gameover-title" class="modal-title">🏆 对局结束</div>
+      </div>
+      <div id="gameover-reason" class="modal-sub"></div>
+      <div id="gameover-stats" class="gameover-stats"></div>
+      <div class="modal-footer">
+        <button id="btn-gameover-home" class="top-btn">🏠 返回主界面</button>
+        <button id="btn-play-again" class="btn btn-primary">⚔️ 开启新对局</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/audio.js"></script>
+  <script src="src/cards.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="src/ai.js"></script>
+  <script src="src/rulebook.js"></script>
+  <script src="src/deckbuilder.js"></script>
+  <script src="src/tutorial.js"></script>
+  <script src="src/ui.js"></script>
+</body>
+</html>
