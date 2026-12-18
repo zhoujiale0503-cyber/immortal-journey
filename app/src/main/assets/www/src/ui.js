@@ -583,7 +583,8 @@
         // 1. 正在拖拽中
         if (this.drag.active) {
           const dist = Math.hypot(ev.clientX - this.drag.startX, ev.clientY - this.drag.startY);
-          if (!this.drag.dragging && dist >= 16) {
+          const threshold = ev.pointerType === 'touch' ? 10 : 14;
+          if (!this.drag.dragging && dist >= threshold) {
             this.drag.dragging = true;
             this._enterDragMode();
           }
@@ -904,6 +905,31 @@
     _renderAimFrame() {
       const st = this._aimState;
       if (!st) return;
+
+      // 移动端可滚动战场支持：拖拽到战场上下边缘时自动平滑滚屏，并实时同步单位起点坐标
+      if (this.drag && this.drag.dragging) {
+        const boardEl = document.getElementById('battlefield-grid');
+        if (boardEl && boardEl.scrollHeight > boardEl.clientHeight + 4) {
+          const br = boardEl.getBoundingClientRect();
+          const edgeZone = 52;
+          if (st.y2 >= br.top - 24 && st.y2 < br.top + edgeZone) {
+            boardEl.scrollTop = Math.max(0, boardEl.scrollTop - 8);
+          } else if (st.y2 <= br.bottom + 24 && st.y2 > br.bottom - edgeZone) {
+            boardEl.scrollTop = Math.min(boardEl.scrollHeight, boardEl.scrollTop + 8);
+          }
+        }
+        if (this.drag.kind === 'unit' && this.drag.unit) {
+          const uEl = document.querySelector(`[data-unit-uid="${this.drag.unit.uid}"]`);
+          if (uEl) {
+            const ur = uEl.getBoundingClientRect();
+            st.x1 = ur.left + ur.width / 2;
+            st.y1 = ur.top + ur.height / 2;
+            this.drag.originX = st.x1;
+            this.drag.originY = st.y1;
+          }
+        }
+      }
+
       const { x1, y1, x2, y2, colorKey, locked } = st;
 
       const glow = document.getElementById('aim-arrow-glow');
@@ -1795,6 +1821,8 @@
 
     _renderBoard() {
       const boardEl = document.getElementById('battlefield-grid');
+      const prevScrollTop = boardEl.scrollTop;
+      const hadChildren = boardEl.children.length > 0;
       boardEl.innerHTML = '';
 
       const guide = this.tutorial.getGuide();
@@ -1957,6 +1985,11 @@
 
         rowEl.appendChild(stage);
         boardEl.appendChild(rowEl);
+      }
+
+      // 保留玩家当前上下滑动查看的战线位置；首次进入牌局时自动滚至己方半场（第3~5行）
+      if (boardEl.scrollHeight > boardEl.clientHeight + 4) {
+        boardEl.scrollTop = hadChildren ? prevScrollTop : boardEl.scrollHeight;
       }
     }
 
