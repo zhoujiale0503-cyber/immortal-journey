@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#140f0c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="不朽之旅" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <title>不朽之旅 v1.0.0 · 写实奇幻五线战术卡牌对战</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 全局共享 SVG 金属渐变定义（剑/盾徽章复用，零重复 ID） -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <linearGradient id="ijSwordBlade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#94a3b8"/>
+        <stop offset="48%" stop-color="#f8fafc"/>
+        <stop offset="100%" stop-color="#64748b"/>
+      </linearGradient>
+      <linearGradient id="ijSwordPlate" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7c2d12"/>
+        <stop offset="100%" stop-color="#1c0d06"/>
+      </linearGradient>
+      <linearGradient id="ijShieldBody" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#dc2626"/>
+        <stop offset="52%" stop-color="#991b1b"/>
+        <stop offset="100%" stop-color="#450a0a"/>
+      </linearGradient>
+      <linearGradient id="ijShieldBuff" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#15803d"/>
+        <stop offset="58%" stop-color="#14532d"/>
+        <stop offset="100%" stop-color="#052e16"/>
+      </linearGradient>
+      <linearGradient id="ijShieldRim" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fef08a"/>
+        <stop offset="50%" stop-color="#b45309"/>
+        <stop offset="100%" stop-color="#fde68a"/>
+      </linearGradient>
+    </defs>
+  </svg>
+  <!-- ======================================================================
+       一、游戏主界面（方案 A：左侧垂落古罗马军团战旗 · 开场滚展动画）
+       ====================================================================== -->
+  <section id="home-screen" class="home-screen">
+    <!-- 双层高清背景画卷（支持丝滑交叉淡入切换与自动轮换） -->
+    <div id="home-bg-a" class="home-bg-layer active" style="background-image:url('assets/home-keyart.jpg')"></div>
+    <div id="home-bg-b" class="home-bg-layer"></div>
+    <div class="home-vignette"></div>
+
+    <!-- 漂浮余烬与金尘微粒（低开销 GPU 合成） -->
+    <div class="home-embers" aria-hidden="true">
+      <span style="--ex:7%;--ed:0s;--et:12s;--es:2.5px"></span>
+      <span style="--ex:15%;--ed:3s;--et:14s;--es:3px"></span>
+      <span style="--ex:23%;--ed:6s;--et:10s;--es:2px"></span>
+      <span style="--ex:32%;--ed:1.5s;--et:13s;--es:2.5px"></span>
+      <span style="--ex:41%;--ed:5s;--et:15s;--es:2px"></span>
+      <span style="--ex:54%;--ed:2s;--et:11s;--es:3px"></span>
+      <span style="--ex:66%;--ed:7s;--et:12.5s;--es:2px"></span>
+      <span style="--ex:77%;--ed:4s;--et:13.5s;--es:2.5px"></span>
+      <span style="--ex:86%;--ed:1s;--et:10.5s;--es:2px"></span>
+      <span style="--ex:93%;--ed:6.5s;--et:12s;--es:3px"></span>
+    </div>
+
+    <!-- 右上角：暗皮黄铜指挥官徽章 + 语言切换 + 全屏 + 音乐开关 -->
+    <header class="home-topright-cluster">
+      <button id="home-profile-btn" class="home-profile-pill" title="指挥官登录 / 爵位挑战 / 生涯战绩"></button>
+      <button id="home-btn-lang" class="home-util-btn" type="button" title="Switch to English">EN</button>
+      <button id="home-btn-fs" class="home-audio-sq-btn" type="button" title="全屏模式 (F)" aria-label="全屏模式"><i data-fi="fullscreen"></i></button>
+      <button id="home-btn-bgm" class="home-audio-sq-btn" type="button" title="背景音乐：开" aria-label="切换背景音乐"><i data-fi="music"></i></button>
+    </header>
+
+    <!-- 左侧：古罗马军团战旗（Vexillum，开场自上而下滚展垂落） -->
+    <div class="roman-banner-anchor">
+      <div class="roman-banner-sway">
+        <!-- 顶部青铜横杆 + 罗马金鹰徽章（Aquila）+ 编织金穗挂绳 -->
+        <div class="vex-hardware" aria-hidden="true">
+          <svg class="vex-hardware-svg" viewBox="0 0 360 112" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="vx-gold" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fff4c4"/>
+                <stop offset="32%" stop-color="#e7be62"/>
+                <stop offset="72%" stop-color="#a67428"/>
+                <stop offset="100%" stop-color="#5d3c11"/>
+              </linearGradient>
+              <linearGradient id="vx-bronze" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#d8b068"/>
+                <stop offset="40%" stop-color="#8b5e24"/>
+                <stop offset="75%" stop-color="#4e3212"/>
+                <stop offset="100%" stop-color="#2e1b08"/>
+              </linearGradient>
+              <linearGradient id="vx-cord" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#5f1212"/>
+                <stop offset="45%" stop-color="#c9933b"/>
+                <stop offset="100%" stop-color="#480d0d"/>
+              </linearGradient>
+              <filter id="vx-shadow" x="-15%" y="-15%" width="130%" height="140%">
+                <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity="0.72"/>
+              </filter>
+            </defs>
+
+            <g filter="url(#vx-shadow)">
+              <!-- 月桂枝叶托座（左右对称抱拱） -->
+              <path d="M148 76 C135 61, 130 44, 137 28" fill="none" stroke="url(#vx-gold)" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M212 76 C225 61, 230 44, 223 28" fill="none" stroke="url(#vx-gold)" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M136 39 L126 35 M138 50 L127 48 M142 61 L132 61 M147 70 L138 72" stroke="#ebd07e" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M224 39 L234 35 M222 50 L233 48 M218 61 L228 61 M213 70 L222 72" stroke="#ebd07e" stroke-width="2.1" stroke-linecap="round"/>
+
+              <!-- 罗马帝国双翼金鹰 Aquila（锐利雕刻分层羽翼） -->
+              <!-- 左翼 -->
+              <path d="M174 44 C159 29, 136 16, 110 8 C117 17, 128 24, 141 28 C126 24, 115 21, 105 18 C115 29, 128 36, 144 38 C131 38, 120 36, 112 33 C124 44, 139 48, 154 47 C142 49, 133 49, 125 48 C139 56, 156 58, 171 54 Z" fill="url(#vx-gold)" stroke="#382208" stroke-width="1.1" stroke-linejoin="round"/>
+              <path d="M167 45 C151 34, 133 25, 116 14" fill="none" stroke="#6c4514" stroke-width="0.9" opacity="0.7"/>
+              <path d="M164 49 C149 41, 133 34, 118 28" fill="none" stroke="#6c4514" stroke-width="0.9" opacity="0.7"/>
+              <path d="M162 52 C148 48, 136 44, 126 42" fill="none" stroke="#6c4514" stroke-width="0.9" opacity="0.65"/>
+
+              <!-- 右翼 -->
+              <path d="M186 44 C201 29, 224 16, 250 8 C243 17, 232 24, 219 28 C234 24, 245 21, 255 18 C245 29, 232 36, 216 38 C229 38, 240 36, 248 33 C236 44, 221 48, 206 47 C218 49, 227 49, 235 48 C221 56, 204 58, 189 54 Z" fill="url(#vx-gold)" stroke="#382208" stroke-width="1.1" stroke-linejoin="round"/>
+              <path d="M193 45 C209 34, 227 25, 244 14" fill="none" stroke="#6c4514" stroke-width="0.9" opacity="0.7"/>
+              <path d="M196 49 C211 41, 227 34, 242 28" fill="none" stroke="#6c4514" stroke-width="0.9" opacity="0.7"/>
+              <path d="M198 52 C212 48, 224 44, 234 42" fill="none" stroke="#6c4514" stroke-width="0.9" opacity="0.65"/>
+
+              <!-- 鹰尾扇羽 -->
+              <path d="M172 56 L166 71 L174 68 L180 73 L186 68 L194 71 L188 56 Z" fill="url(#vx-bronze)" stroke="#382208" stroke-width="1"/>
+              <!-- 鹰躯（收腰菱盾轮廓） -->
+              <path d="M180 33 L189 44 L185 62 L180 65 L175 62 L171 44 Z" fill="url(#vx-gold)" stroke="#382208" stroke-width="1.15" stroke-linejoin="round"/>
+              <!-- 胸羽雕纹 -->
+              <path d="M175 46 L180 51 L185 46 M176 52 L180 56 L184 52" fill="none" stroke="#6d4614" stroke-width="1" stroke-linecap="round"/>
+              <!-- 鹰首（侧首威严钩喙） -->
+              <path d="M174 36 C173 29, 177 24, 184 25 C188 25, 191 27, 194 31 L191 32 C192 34, 190 36, 187 35 C186 38, 181 40, 176 38 Z" fill="url(#vx-gold)" stroke="#382208" stroke-width="1.05" stroke-linejoin="round"/>
+              <circle cx="183.5" cy="29.5" r="1.25" fill="#2b1706"/>
+              <!-- 鹰爪下雷束与鎏金底座 -->
+              <path d="M156 71 L204 71" stroke="url(#vx-gold)" stroke-width="3.2" stroke-linecap="round"/>
+              <polygon points="154,71 149,68 149,74" fill="#fff2c2"/>
+              <polygon points="206,71 211,68 211,74" fill="#fff2c2"/>
+              <rect x="171" y="69" width="18" height="11" rx="2.5" fill="url(#vx-bronze)" stroke="#e9c46d" stroke-width="1.1"/>
+
+              <!-- 青铜主横杆（略带弧光立体感） -->
+              <rect x="28" y="80" width="304" height="12" rx="4" fill="url(#vx-bronze)" stroke="#2c1a08" stroke-width="1.2"/>
+              <line x1="32" y1="83.2" x2="328" y2="83.2" stroke="#f6dfa0" stroke-width="1.3" opacity="0.55"/>
+              <!-- 横杆装饰箍环 -->
+              <rect x="46" y="77" width="11" height="18" rx="2.5" fill="url(#vx-gold)" stroke="#3e2609" stroke-width="1"/>
+              <rect x="303" y="77" width="11" height="18" rx="2.5" fill="url(#vx-gold)" stroke="#3e2609" stroke-width="1"/>
+              <rect x="172" y="76.5" width="16" height="19" rx="2.5" fill="url(#vx-gold)" stroke="#3e2609" stroke-width="1"/>
+              <!-- 两端矛尖 finials -->
+              <path d="M28 86 L4 86 L18 76 L28 81 Z M28 86 L4 86 L18 96 L28 91 Z" fill="url(#vx-gold)" stroke="#3e2609" stroke-width="1"/>
+              <path d="M332 86 L356 86 L342 76 L332 81 Z M332 86 L356 86 L342 96 L332 91 Z" fill="url(#vx-gold)" stroke="#3e2609" stroke-width="1"/>
+              <!-- 旗布挂环（5 个） -->
+              <g fill="none" stroke="url(#vx-gold)" stroke-width="2.6">
+                <path d="M74 91 Q74 103 74 107"/>
+                <path d="M126 91 Q126 103 126 107"/>
+                <path d="M180 91 Q180 103 180 107"/>
+                <path d="M234 91 Q234 103 234 107"/>
+                <path d="M286 91 Q286 103 286 107"/>
+              </g>
+              <!-- 左侧编织垂绳与起始节结 -->
+              <path d="M51 94 C46 100, 42 106, 40 112" fill="none" stroke="url(#vx-cord)" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M309 94 C314 100, 318 106, 320 112" fill="none" stroke="url(#vx-cord)" stroke-width="4.5" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 垂挂在横杆两端的长编织红金绳与重金穗流苏 -->
+        <div class="vex-side-tassel vex-tassel-left" aria-hidden="true">
+          <div class="vex-cord"></div>
+          <div class="vex-tassel-knot"></div>
+          <div class="vex-tassel-skirt"></div>
+        </div>
+        <div class="vex-side-tassel vex-tassel-right" aria-hidden="true">
+          <div class="vex-cord"></div>
+          <div class="vex-tassel-knot"></div>
+          <div class="vex-tassel-skirt"></div>
+        </div>
+
+        <!-- 自上而下滚展的暗绯红织物旗面 -->
+        <div class="vex-cloth-viewport">
+          <div class="vex-cloth-inner">
+            <div class="vex-cloth-body">
+              <div class="vex-fabric-sheen" aria-hidden="true"></div>
+              <div class="vex-meander-frame" aria-hidden="true"></div>
+
+              <div class="vex-content">
+                <!-- 交叉双剑与月桂徽章 -->
+                <div class="vex-crest-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 88 54" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22 44 C10 34, 8 18, 18 8 M66 44 C78 34, 80 18, 70 8" fill="none" stroke="url(#vx-gold)" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M12 22 L6 19 M12 31 L6 30 M16 39 L10 40 M76 22 L82 19 M76 31 L82 30 M72 39 L78 40" stroke="#e9c46d" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M28 8 L58 38 M32 38 L52 38" stroke="none"/>
+                    <!-- 左剑 -->
+                    <path d="M27 7 L60 40" stroke="url(#vx-gold)" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M35 30 L27 38" stroke="url(#vx-gold)" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M25 36 L19 42" stroke="#b98a3b" stroke-width="2.8" stroke-linecap="round"/>
+                    <!-- 右剑 -->
+                    <path d="M61 7 L28 40" stroke="url(#vx-gold)" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M53 30 L61 38" stroke="url(#vx-gold)" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M63 36 L69 42" stroke="#b98a3b" stroke-width="2.8" stroke-linecap="round"/>
+                    <circle cx="44" cy="24" r="3.2" fill="#fff2c2" stroke="#5d3c11" stroke-width="1"/>
+                  </svg>
+                </div>
+
+                <h1 class="vex-title" data-i18n="gameTitle">不朽之旅</h1>
+                <div class="vex-subtitle">
+                  <span class="vex-subtitle-roman" data-i18n="gameSub">IMMORTAL JOURNEY</span>
+                  <span class="vex-subtitle-ver">· v1.0.0</span>
+                </div>
+
+                <div class="vex-divider" aria-hidden="true">
+                  <svg viewBox="0 0 240 16" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="vx-div-l" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#e7be62" stop-opacity="0"/>
+                        <stop offset="100%" stop-color="#f6dca0" stop-opacity="0.95"/>
+                      </linearGradient>
+                      <linearGradient id="vx-div-r" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#f6dca0" stop-opacity="0.95"/>
+                        <stop offset="100%" stop-color="#e7be62" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="6" y="7.1" width="90" height="1.8" rx="1" fill="url(#vx-div-l)"/>
+                    <rect x="144" y="7.1" width="90" height="1.8" rx="1" fill="url(#vx-div-r)"/>
+                    <polygon points="120,1.5 129,8 120,14.5 111,8" fill="url(#vx-gold)" stroke="#3e2609" stroke-width="0.9"/>
+                    <circle cx="102" cy="8" r="2.1" fill="#f3d486"/>
+                    <circle cx="138" cy="8" r="2.1" fill="#f3d486"/>
+                  </svg>
+                </div>
+
+                <!-- 主行动按钮：锻造青铜鎏金铆钉铭牌 -->
+                <button id="home-btn-play" class="vex-primary-cta" type="button">
+                  <span class="vex-rivet tl" aria-hidden="true"></span>
+                  <span class="vex-rivet tr" aria-hidden="true"></span>
+                  <span class="vex-rivet bl" aria-hidden="true"></span>
+                  <span class="vex-rivet br" aria-hidden="true"></span>
+                  <span class="vex-cta-text" data-i18n="btnPlay">开始对战</span>
+                </button>
+
+                <!-- 竖排古罗马军团菜单项 -->
+                <nav class="vex-menu" aria-label="主菜单">
+                  <button id="home-btn-tutorial" class="vex-menu-btn" type="button" data-i18n="btnTutorial">新手教程</button>
+                  <div class="vex-menu-rule" aria-hidden="true"></div>
+                  <button id="home-btn-builder" class="vex-menu-btn" type="button" data-i18n="btnBuilder">卡组构筑</button>
+                  <div class="vex-menu-rule" aria-hidden="true"></div>
+                  <button id="home-btn-deck" class="vex-menu-btn" type="button" data-i18n="btnGallery">全卡图鉴</button>
+                  <div class="vex-menu-rule" aria-hidden="true"></div>
+                  <button id="home-btn-rules" class="vex-menu-btn" type="button" data-i18n="btnRules">规则书</button>
+                  <div class="vex-menu-rule" aria-hidden="true"></div>
+                  <button id="home-btn-settings" class="vex-menu-btn" type="button" data-i18n="btnSettings">设置</button>
+                </nav>
+              </div>
+            </div>
+
+            <!-- 底部尖尾流苏装饰（紧贴旗面下沿一起滚展） -->
+            <div class="vex-tip-wrap" aria-hidden="true">
+              <svg class="vex-tip-svg" viewBox="0 0 300 104" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="vx-crimson-tip" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#4e1010"/>
+                    <stop offset="65%" stop-color="#360909"/>
+                    <stop offset="100%" stop-color="#220505"/>
+                  </linearGradient>
+                  <linearGradient id="vx-fringe" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#d7ae52"/>
+                    <stop offset="55%" stop-color="#9e7126"/>
+                    <stop offset="100%" stop-color="#5d3b0f"/>
+                  </linearGradient>
+                </defs>
+                <!-- 底部尖角金穗流苏 -->
+                <path d="M4 2 L150 66 L296 2 L296 36 L150 102 L4 36 Z" fill="url(#vx-fringe)" stroke="#3e2609" stroke-width="1"/>
+                <!-- 流苏纵向丝缕纹理 -->
+                <path d="M16 7V41 M28 12V46 M40 17V51 M52 22V56 M64 27V61 M76 32V66 M88 37V71 M100 42V76 M112 47V81 M124 52V86 M136 57V91 M150 64V99 M164 57V91 M176 52V86 M188 47V81 M200 42V76 M212 37V71 M224 32V66 M236 27V61 M248 22V56 M260 17V51 M272 12V46 M284 7V41" stroke="#3b2408" stroke-width="1.35" opacity="0.58"/>
+                <!-- 深红三角旗尾本体 -->
+                <polygon points="0,0 300,0 150,65" fill="url(#vx-crimson-tip)"/>
+                <!-- 刺绣金边 -->
+                <polyline points="10,0 150,59 290,0" fill="none" stroke="url(#vx-gold)" stroke-width="3.2"/>
+                <polyline points="24,0 150,52 276,0" fill="none" stroke="#c8963e" stroke-width="1.2" stroke-dasharray="5 3" opacity="0.88"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 滚展动画时沿底边向下滑动的模拟青铜卷轴光影 -->
+          <div class="vex-unroll-rod" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右下角：酒馆（抽卡预留）+ 画卷切换器 + 火漆印章「皇家战报」卷轴 -->
+    <div id="bulletin-backdrop" class="bulletin-backdrop hidden"></div>
+    <div class="home-bottomright-dock">
+      <button id="home-btn-intro" class="bg-dock-btn intro-dock-btn" type="button" title="重播史诗开场动画">
+        <i data-fi="crown" data-fi-size="fi-sm"></i>
+        <span data-i18n="introBtnLabel">序幕</span>
+      </button>
+      <button id="home-btn-tavern" class="tavern-dock-btn" type="button" title="酒馆 · 招募与卡包（敬请期待）">
+        <span class="tavern-lantern-dot" aria-hidden="true"></span>
+        <i data-fi="fire" data-fi-size="fi-sm"></i>
+        <span data-i18n="tavernBtnLabel">酒馆</span>
+      </button>
+      <button id="bg-toggle-btn" class="bg-dock-btn" type="button" aria-expanded="false" aria-controls="home-bg-drawer" title="切换高清背景画卷">
+        <i data-fi="gallery" data-fi-size="fi-sm"></i>
+        <span data-i18n="bgBtnLabel">画卷</span>
+        <span id="bg-auto-dot" class="bg-auto-dot hidden" aria-hidden="true"></span>
+      </button>
+      <button id="bulletin-toggle-btn" class="wax-scroll-tab" type="button" aria-expanded="false" aria-controls="home-bulletin-board">
+        <span class="wax-scroll-roll" aria-hidden="true"></span>
+        <span class="wax-scroll-body">
+          <span class="wax-scroll-label" data-i18n="bulletinTabLabel">皇家战报</span>
+          <span class="wax-new-dot" aria-label="有新公告"></span>
+        </span>
+        <span class="wax-seal-emblem" aria-hidden="true">
+          <span class="wax-seal-ribbon"></span>
+        </span>
+      </button>
+    </div>
+
+    <!-- 右下角展开：9 幅高清西幻画卷切换与轮换面板 -->
+    <aside id="home-bg-drawer" class="home-bg-drawer is-collapsed" aria-hidden="true">
+      <div class="bulletin-header">
+        <div class="bulletin-title-wrap">
+          <span class="bulletin-title"><i data-fi="gallery" data-fi-size="fi-sm"></i> <span data-i18n="bgDrawerTitle">背景画卷 · 切换与轮换</span></span>
+        </div>
+        <button id="bg-drawer-close" class="bulletin-close-btn" type="button" data-i18n="bulletinClose">收起</button>
+      </div>
+      <div class="bg-drawer-controls">
+        <button id="bg-btn-prev" class="top-btn" type="button" data-i18n="bgPrev">上一幅</button>
+        <button id="bg-btn-auto" class="top-btn bg-auto-btn" type="button"><i data-fi="flip" data-fi-size="fi-xs"></i> <span id="bg-btn-auto-label">轮换: 关</span></button>
+        <button id="bg-btn-next" class="top-btn" type="button" data-i18n="bgNext">下一幅</button>
+      </div>
+      <div id="bg-thumb-grid" class="bg-thumb-grid"></div>
+    </aside>
+
+    <!-- 展开后的皇家战报弹窗/卷轴板（新版本默认自动弹出） -->
+    <aside id="home-bulletin-board" class="home-bulletin-board is-collapsed" aria-hidden="true">
+      <div class="bulletin-header">
+        <div class="bulletin-title-wrap">
+          <span class="bulletin-new-tag">NEW</span>
+          <span class="bulletin-title"><i data-fi="rules" data-fi-size="fi-sm"></i> <span data-i18n="bulletinTitle">皇家战报 · 游戏公告</span></span>
+        </div>
+        <div class="bulletin-head-right">
+          <span class="bulletin-ver" data-i18n="bulletinVer">v1.0.0 基创版</span>
+          <button id="bulletin-close-btn" class="bulletin-close-btn" type="button" data-i18n="bulletinClose">收起</button>
+        </div>
+      </div>
+
+      <div class="bulletin-tabs">
+        <button class="bulletin-tab active" data-btab="news"><i data-fi="fire" data-fi-size="fi-xs"></i> <span data-i18n="btabNews">最新更新</span></button>
+        <button class="bulletin-tab" data-btab="balance"><i data-fi="atk" data-fi-size="fi-xs"></i> <span data-i18n="btabBalance">规则与平衡</span></button>
+        <button class="bulletin-tab" data-btab="tips"><i data-fi="crown" data-fi-size="fi-xs"></i> <span data-i18n="btabTips">制胜贴士</span></button>
+      </div>
+
+      <div id="btab-news" class="bulletin-pane active">
+        <div class="notice-highlight" data-i18n="newsHighlight">欢迎来到《不朽之旅》v1.0.0 基创版！</div>
+        <ul class="notice-list">
+          <li data-i18n-html="newsL1"><strong>全卡写实油画卡面</strong>：22 张写实奇幻卡面原画与四档黄铜/宝石/雕花/黄金稀有度边框全部实装。</li>
+          <li data-i18n-html="newsL2"><strong>写实奇幻沙盘</strong>：橡木战棋桌面、6 种随机写实地形、4 位英雄盾徽立绘与古罗马军团战旗主界面。</li>
+          <li data-i18n-html="newsL3"><strong>动态居中战线与全屏缩放</strong>：支持自由插入相邻位、扇形握牌、飞牌突刺及全屏卡牌等比放大。</li>
+          <li data-i18n-html="newsL4"><strong>中英双语 & 扩展设置</strong>：新增右上角即时中英文切换、音量滑块、卡牌尺寸预设与快捷键支持。</li>
+        </ul>
+      </div>
+
+      <div id="btab-balance" class="bulletin-pane">
+        <div class="notice-highlight" data-i18n="balHighlight">1.0.0 核心规则与平衡定档</div>
+        <ul class="notice-list">
+          <li data-i18n-html="balL1"><strong>弃法术回魔 / 弃部队回血</strong>：弃置法术手牌回复 <strong>1 点魔力</strong>（上限 5），弃置部队/建筑回 1 血；手牌已有 <strong>4 张法术</strong>时不再抽获法术牌！</li>
+          <li data-i18n-html="balL2"><strong>五选三 & 进攻回合抽 2</strong>：开局改为 4 费优先【五选三】，每第 3 回合【预备攻击回合】抽 2 张。</li>
+          <li data-i18n-html="balL3"><strong>【底线反扑】</strong>：己方底线被敌占时，部队牌可发动免还击强攻，清线即顺势落位。</li>
+          <li data-i18n-html="balL4"><strong>大魔法师 & 投石机</strong>：大魔法师每 3 个己方回合回 1 魔；投石机实装【抛射】。</li>
+        </ul>
+      </div>
+
+      <div id="btab-tips" class="bulletin-pane">
+        <div class="notice-highlight" data-i18n="tipsHighlight">新指挥官必看 4 条铁律</div>
+        <ul class="notice-list">
+          <li data-i18n-html="tipsL1"><strong>拖拽出牌与红线瞄准</strong>：手牌向上拖出或按住部队拖出瞄准箭头，松手即出击（亦支持点选）。</li>
+          <li data-i18n-html="tipsL2"><strong>双节奏爆发窗</strong>：每第 3 回合抽 2 张；第 6 / 12 / 18 回合先后手永久轮转，后手方连动两回合！</li>
+          <li data-i18n-html="tipsL3"><strong>灵活弃牌转化</strong>：法术卡手就弃掉回 1 魔，缺血就弃部队回 1 血！</li>
+          <li data-i18n-html="tipsL4"><strong>卡组构筑与快捷键</strong>：按 <code>F</code> 切换全屏、<code>M</code> 静音、<code>Esc</code> 取消或关闭弹窗。</li>
+        </ul>
+      </div>
+
+      <div class="bulletin-footer">
+        <label class="bulletin-dismiss-label">
+          <input type="checkbox" id="bulletin-dont-show" />
+          <span data-i18n="bulletinDontShow">本次更新不再自动弹出（下次更新恢复）</span>
+        </label>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ======================================================================
+       二、实战对战界面（默认隐藏，进入对局或教程后展示）
+       ====================================================================== -->
+  <div id="game-screen" class="game-screen hidden">
+    <!-- 顶部轻量化工具栏 -->
+    <header class="top-bar">
+      <div class="brand">
+        <button id="btn-back-home" class="top-btn home-back-btn"><i data-fi="home"></i> <span data-i18n="backHome">主界面</span></button>
+        <span><i data-fi="atk"></i> <span data-i18n="gameTitle">不朽之旅</span></span>
+        <span class="brand-ver">v1.0.0</span>
+      </div>
+      <div id="action-prompt" class="top-prompt" data-i18n="defaultPrompt">请选择参战英雄，开启战局。</div>
+      <div class="hud-right">
+        <button id="btn-confirm-cast" class="btn btn-cast hidden"><i data-fi="skill"></i> <span data-i18n="confirmCast">确认释放法术</span></button>
+        <button id="btn-cancel-action" class="btn btn-cancel hidden"><i data-fi="cancel" data-fi-size="fi-xs"></i> <span data-i18n="cancelAction">取消</span></button>
+        <button id="btn-lang-ingame" class="top-btn" title="Switch Language">EN</button>
+        <button id="btn-fs-ingame" class="top-btn" title="全屏 (F)"><i data-fi="fullscreen" data-fi-size="fi-xs"></i></button>
+        <button id="btn-bgm-ingame" class="top-btn"><i data-fi="music"></i> 音乐: 开</button>
+        <button id="btn-rules" class="top-btn"><i data-fi="rules"></i> <span data-i18n="btnRules">规则书</span></button>
+        <button id="btn-settings-ingame" class="top-btn"><i data-fi="settings"></i> <span data-i18n="btnSettings">设置</span></button>
+        <button id="btn-restart" class="top-btn"><i data-fi="flip"></i> <span data-i18n="restart">重开</span></button>
+      </div>
+    </header>
+
+    <!-- 大魔法师互动新手教程气泡引导（仅在教程模式下显示） -->
+    <div id="tutorial-bar" class="tutorial-coach-dock hidden">
+      <div class="tut-mage-portrait" style="background-image:url('assets/hero-archmage.jpg')">
+        <span class="tut-mage-name" data-i18n="tutorName">大魔法师导师</span>
+      </div>
+      <div class="tut-speech-bubble">
+        <div class="tut-bubble-head">
+          <span id="tut-step-badge" class="tut-step-badge">步骤 1 / 9</span>
+          <button id="btn-exit-tutorial" class="top-btn tut-exit-btn" data-i18n="exitTutorial">退出教程</button>
+        </div>
+        <div id="tut-title" class="tut-title"></div>
+        <div id="tut-detail" class="tut-detail"></div>
+      </div>
+    </div>
+
+    <!-- 手机端顶部紧凑状态条（非横屏时收纳全部资源，绝不遮挡手牌） -->
+    <div id="mobile-hud-top" class="mobile-hud-top">
+      <span id="mob-round" class="mob-chip">R1</span>
+      <span id="mob-rhythm" class="mob-chip">抽2:2T · 轮:5T</span>
+      <span id="mob-enemy-info" class="mob-chip">敌 0/0</span>
+      <span id="mob-my-res-top" class="mob-chip mob-chip-mine">我 0/0</span>
+      <div class="mob-top-btns">
+        <button id="mob-btn-grave" class="mob-mini-btn"><i data-fi="grave" data-fi-size="fi-xs"></i><span id="mob-grave-cnt">0</span></button>
+        <button id="mob-btn-log" class="mob-mini-btn"><i data-fi="rules" data-fi-size="fi-xs"></i>战报</button>
+      </div>
+    </div>
+
+    <!-- 桌面沙盘主舞台 -->
+    <main class="war-table-stage">
+      <!-- 左侧木桌信息牌：牌堆 / 公共墓地 / 回合与双节奏 -->
+      <aside class="side-column side-left">
+        <div class="plaque plaque-deck" id="plaque-deck">
+          <div class="plaque-title"><i data-fi="deck"></i> <span data-i18n="plaqueDeck">双方牌堆</span></div>
+          <div class="deck-counters">
+            <div class="deck-row">
+              <span data-i18n="enemyDeck">敌方牌库</span>
+              <strong id="hud-ai-deck">60</strong>
+            </div>
+            <div class="deck-row">
+              <span data-i18n="enemyHand">敌方手牌</span>
+              <strong id="hud-ai-hand">0</strong>
+            </div>
+            <div class="deck-divider"></div>
+            <div class="deck-row deck-mine">
+              <span data-i18n="myDeck">我方牌库</span>
+              <strong id="hud-player-deck">60</strong>
+            </div>
+            <div class="deck-row">
+              <span data-i18n="myHand">我方手牌</span>
+              <strong id="hud-player-hand">0/12</strong>
+            </div>
+          </div>
+          <div id="hud-reshuffle-note" class="plaque-foot" data-i18n="reshuffleNote">首轮牌库进行中</div>
+        </div>
+
+        <button class="plaque plaque-graveyard" id="btn-graveyard" title="点击查看公共墓地卡牌顺序">
+          <div class="plaque-title"><i data-fi="grave"></i> <span data-i18n="plaqueGrave">公共墓地</span></div>
+          <div class="grave-reliquary">
+            <div class="grave-big-num" id="hud-graveyard-count">0</div>
+          </div>
+          <div class="plaque-foot" data-i18n="graveFoot">点击检视阵亡牌</div>
+        </button>
+
+        <div class="plaque plaque-turn">
+          <div class="turn-big" id="hud-round">第 <strong>1</strong> 回合</div>
+          <div id="hud-active-badge" class="turn-status pill-player"><i data-fi="dot_player" data-fi-size="fi-xs"></i> <span data-i18n="statusInit">准备开局</span></div>
+          <div class="turn-rhythm-list">
+            <div id="hud-prep-badge" class="rhythm-chip"><i data-fi="fire" data-fi-size="fi-xs"></i> <span data-i18n="prepBadgeInit">预备攻击(抽2): 2回合</span></div>
+            <div id="hud-flip-badge" class="rhythm-chip"><i data-fi="flip" data-fi-size="fi-xs"></i> <span data-i18n="flipBadgeInit">动态轮转: 5回合</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 中央卷轴战场 + 上下突出英雄盾徽 -->
+      <section class="table-center">
+        <div class="hero-crest-row hero-crest-top">
+          <div class="hero-side-chip" id="ai-side-res">
+            <span><i data-fi="reserves" data-fi-size="fi-xs"></i> <strong id="ai-res-val">0</strong>/20</span>
+            <span><i data-fi="mana" data-fi-size="fi-xs"></i> <strong id="ai-mana-val">0</strong>/5</span>
+          </div>
+          <div id="ai-hero-bar" class="hero-crest crest-ai" title="敌方英雄格（第0行）"></div>
+          <div class="hero-side-chip" id="ai-side-skill">
+            <span id="ai-skill-label"><i data-fi="skill" data-fi-size="fi-xs"></i> <span data-i18n="skillReady">技能就绪</span></span>
+          </div>
+        </div>
+
+        <div class="scroll-board-frame">
+          <div id="battlefield-grid" class="battlefield-grid"></div>
+        </div>
+
+        <div class="hero-crest-row hero-crest-bottom">
+          <button id="btn-hero-skill" class="hero-power-btn" disabled>
+            <span class="hp-icon"><i data-fi="skill"></i></span>
+            <span class="hp-text" data-i18n="heroSkill">英雄技能</span>
+          </button>
+
+          <div id="player-hero-bar" class="hero-crest crest-player" title="己方英雄格（第6行）"></div>
+
+          <div class="player-action-cluster">
+            <button id="btn-discard-mode" class="tact-btn btn-discard" disabled><i data-fi="discard" data-fi-size="fi-xs"></i> <span data-i18n="discardMode">弃牌转化</span></button>
+            <button id="btn-end-turn" class="tact-btn btn-end" disabled><i data-fi="endturn" data-fi-size="fi-xs"></i> <span data-i18n="endTurn">结束回合</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧木桌信息牌：预备兵 / 魔力 / 详情与战报 -->
+      <aside class="side-column side-right">
+        <div class="plaque plaque-reserves">
+          <div class="plaque-head-row">
+            <span class="plaque-title"><i data-fi="reserves" data-fi-size="fi-md"></i> <span data-i18n="plaqueReserves">预备兵</span></span>
+            <span class="res-big"><strong id="hud-player-reserves">0</strong><small>/20</small></span>
+          </div>
+          <div class="res-bar-track">
+            <div id="hud-reserves-fill" class="res-bar-fill" style="width: 0%"></div>
+          </div>
+          <div id="hud-reserves-next" class="plaque-foot" data-i18n="resNextInit">下回合补给 +2（不清空）</div>
+        </div>
+
+        <div class="plaque plaque-mana">
+          <div class="plaque-head-row">
+            <span class="plaque-title"><i data-fi="mana" data-fi-size="fi-md"></i> <span data-i18n="plaqueMana">魔力</span></span>
+            <span class="mana-big"><strong id="hud-player-mana">0</strong><small>/5</small></span>
+          </div>
+          <div id="hud-mana-gems" class="mana-gems-row"></div>
+          <div id="hud-mana-pending" class="plaque-foot" data-i18n="manaPendingInit">通过卡牌与特效获取</div>
+        </div>
+
+        <div class="plaque plaque-drawer">
+          <div class="drawer-tabs">
+            <button class="drawer-tab active" data-tab="inspector"><i data-fi="gallery" data-fi-size="fi-xs"></i> <span data-i18n="tabInspector">详情</span></button>
+            <button class="drawer-tab" data-tab="log"><i data-fi="rules" data-fi-size="fi-xs"></i> <span data-i18n="tabLog">战报</span></button>
+          </div>
+          <div id="inspector-body" class="drawer-pane active">
+            <div class="inspector-empty" data-i18n="inspectorEmpty">悬停或点击任意卡牌、场上单位、战线地形或英雄查看详细规则与数值。</div>
+          </div>
+          <div id="battle-log" class="drawer-pane battle-log"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 手机端辅助资源条（保留元素供脚本同步，横屏下由右侧独立栏展示，绝不覆盖手牌） -->
+    <div id="mobile-res-strip" class="mobile-res-strip">
+      <span class="mob-res-pill"><i data-fi="reserves" data-fi-size="fi-xs"></i> <strong id="mob-p-res">0</strong>/20</span>
+      <span class="mob-res-pill"><i data-fi="mana" data-fi-size="fi-xs"></i> <strong id="mob-p-mana">0</strong>/5</span>
+      <span class="mob-res-pill"><i data-fi="deck" data-fi-size="fi-xs"></i> <strong id="mob-p-deck">57</strong> · <strong id="mob-p-hand">3</strong>/12</span>
+    </div>
+
+    <!-- 底部扇形握持手牌区 -->
+    <section class="hand-arc-dock">
+      <div id="player-hand" class="hand-fan"></div>
+    </section>
+  </div>
+
+  <!-- 移动端折叠战报/详情抽屉 -->
+  <div id="mobile-drawer-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="rules"></i> <span data-i18n="mobileLogTitle">实时战报与详情</span></div>
+        <button class="top-btn" data-close-modal="mobile-drawer-modal" data-i18n="close">关闭</button>
+      </div>
+      <div id="mobile-log-mirror" class="battle-log" style="max-height:55vh;"></div>
+    </div>
+  </div>
+
+  <!-- AI 出牌/施法亮牌展示浮窗 -->
+  <div id="ai-reveal-dock" class="ai-reveal-dock hidden"></div>
+
+  <!-- 炉石 / KARDS 级动态弯曲瞄准箭头 + 符文光翼 + 锁定准星层 -->
+  <svg id="aim-arrow-svg" class="aim-arrow-svg hidden">
+    <defs>
+      <filter id="aim-glow-filter" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="4.5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <path id="aim-arrow-glow" class="aim-path-glow" d="" />
+    <path id="aim-arrow-core" class="aim-path-core" d="" />
+    <g id="aim-chevrons-layer"></g>
+    <g id="aim-origin-group">
+      <circle id="aim-origin-outer" r="14" cx="0" cy="0" fill="none" stroke-width="2.5" opacity="0.7" />
+      <circle id="aim-origin-inner" r="6" cx="0" cy="0" />
+    </g>
+    <g id="aim-reticle-group">
+      <circle class="aim-reticle-ring" r="22" cx="0" cy="0" fill="none" stroke-width="2" stroke-dasharray="10 7" />
+      <line x1="-29" y1="0" x2="-15" y2="0" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="15" y1="0" x2="29" y2="0" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="0" y1="-29" x2="0" y2="-15" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="0" y1="15" x2="0" y2="29" stroke-width="2.2" stroke-linecap="round" />
+    </g>
+    <g id="aim-head-group" filter="url(#aim-glow-filter)">
+      <path id="aim-head-outer" d="M 14 0 L -15 -14 L -8 0 L -15 14 Z" stroke="#180e0a" stroke-width="2.5" stroke-linejoin="round" />
+      <path id="aim-head-inner" d="M 8 0 L -8 -7 L -4 0 L -8 7 Z" fill="#fffbeb" opacity="0.88" />
+    </g>
+  </svg>
+
+  <!-- 飞牌 / 施法 / 突袭特效层 -->
+  <div id="fx-layer" class="fx-layer"></div>
+
+  <!-- 回合与大事件横幅 -->
+  <div id="turn-banner" class="turn-banner"></div>
+
+  <!-- ======================================================================
+       三、通用模态弹窗（选英雄、七选五、塑造、墓地、完整规则书、卡组图鉴、设置、结算）
+       ====================================================================== -->
+
+  <!-- 1. 开局选英雄模态框 -->
+  <div id="setup-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="atk"></i> <span data-i18n="setupTitle">匹配设置 · 选择出战卡组</span></div>
+        <button class="top-btn" data-close-modal="setup-modal" data-i18n="back">返回</button>
+      </div>
+      <div class="modal-sub" data-i18n="setupSub">英雄已绑定至每套卡组中；点击【调整卡组与英雄】可随时切换英雄或修改 60 张卡表。单机对手英雄与卡组（3 套默认预设之一）将随机生成。</div>
+
+      <div class="setup-section-title" data-i18n="setupDeckSection">1. 选择出战卡组（自动携带对应绑定英雄）</div>
+      <div id="setup-deck-slots" class="setup-deck-hero-grid"></div>
+
+      <div class="setup-ai-random-banner" id="setup-ai-random-banner">
+        <span class="sarb-icon"><i data-fi="dice" data-fi-size="fi-lg"></i></span>
+        <div class="sarb-text">
+          <strong data-i18n="setupAiRandTitle">单机对手：随机英雄 × 随机默认卡组</strong>
+          <small data-i18n="setupAiRandDesc">开战时随机抽取 4 位英雄之一，并从 3 套官方默认 60 张卡组中任选一套迎战。</small>
+        </div>
+      </div>
+
+      <div class="setup-section-title" data-i18n="setupDiffSection">2. 选择 AI 对手爵位难度</div>
+      <div id="setup-ai-difficulty" class="diff-pick-row"></div>
+      <div id="setup-ai-diff-desc" class="diff-pick-desc"></div>
+
+      <div class="setup-section-title" data-i18n="setupOrderSection">3. 预先行动权（开局先手）</div>
+      <div class="order-row">
+        <button class="order-btn" data-order="random"><i data-fi="dice" data-fi-size="fi-xs"></i> <span data-i18n="orderRandom">随机掷硬币</span></button>
+        <button class="order-btn" data-order="player"><i data-fi="dot_player" data-fi-size="fi-xs"></i> <span data-i18n="orderPlayer">我方先手</span></button>
+        <button class="order-btn" data-order="ai"><i data-fi="dot_ai" data-fi-size="fi-xs"></i> <span data-i18n="orderAi">敌方先手</span></button>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-setup-open-builder" class="top-btn" style="margin-right:auto;"><i data-fi="builder" data-fi-size="fi-xs"></i> <span data-i18n="setupOpenBuilder">编辑卡组与英雄</span></button>
+        <button class="top-btn" data-close-modal="setup-modal" data-i18n="cancel">取消</button>
+        <button id="btn-start-match" class="btn btn-primary"><i data-fi="atk" data-fi-size="fi-xs"></i> <span data-i18n="startMatch">进入起手调度（五选三）</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 五选三起手调度模态框 -->
+  <div id="mulligan-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="deck"></i> <span data-i18n="mulliganTitle">初始手牌调度（五选三）</span></div>
+        <span class="pill"><span data-i18n="mulliganSelected">已选：</span><strong id="mulligan-count">3 / 3</strong></span>
+      </div>
+      <div id="mulligan-order-hint" class="modal-sub"></div>
+      <div id="mulligan-cards" class="mulligan-grid"></div>
+      <div class="modal-footer">
+        <button id="btn-mulligan-confirm" class="btn btn-primary"><i data-fi="check" data-fi-size="fi-xs"></i> <span data-i18n="mulliganConfirm">确认起手并开战（剩余 2 张洗回牌堆）</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 塑造：选择 0 费衍生地形牌 -->
+  <div id="shape-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="map"></i> <span data-i18n="shapeTitle">【塑造】选择一张 0 费衍生地形牌</span></div>
+      </div>
+      <div class="modal-sub" data-i18n="shapeSub">选中的地形牌消耗为 0 魔力，加入手牌后可施加至任意战线（按开局基座自动合成二类地形或还原），使用后直接消失。</div>
+      <div class="shape-grid">
+        <button class="shape-choice-btn" data-terrain="mountain">
+          <span class="shape-icon"><i data-fi="mountain" data-fi-size="fi-lg"></i></span>
+          <span class="shape-name" data-i18n="shapeMtn">山地</span>
+          <span class="shape-hint" data-i18n-html="shapeMtnHint">+平原=丘陵<br />+森林=山林</span>
+        </button>
+        <button class="shape-choice-btn" data-terrain="plains">
+          <span class="shape-icon"><i data-fi="plains" data-fi-size="fi-lg"></i></span>
+          <span class="shape-name" data-i18n="shapePln">平原</span>
+          <span class="shape-hint" data-i18n-html="shapePlnHint">+山地=丘陵<br />+森林=林地</span>
+        </button>
+        <button class="shape-choice-btn" data-terrain="forest">
+          <span class="shape-icon"><i data-fi="forest" data-fi-size="fi-lg"></i></span>
+          <span class="shape-name" data-i18n="shapeFor">森林</span>
+          <span class="shape-hint" data-i18n-html="shapeForHint">+平原=林地<br />+山地=山林</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 公共墓地查看器 -->
+  <div id="graveyard-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="grave"></i> <span data-i18n="graveTitle">公共墓地</span></div>
+        <button class="top-btn" data-close-modal="graveyard-modal" data-i18n="close">关闭</button>
+      </div>
+      <div id="graveyard-subtitle" class="modal-sub"></div>
+      <div id="graveyard-list" class="graveyard-grid"></div>
+    </div>
+  </div>
+
+  <!-- 5. 完整 1.0.0 规则书弹窗 -->
+  <div id="rules-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="rules"></i> <span data-i18n="rulesTitle">《不朽之旅》1.0.0 完整规则书</span></div>
+        <button class="top-btn" data-close-modal="rules-modal" data-i18n="close">关闭</button>
+      </div>
+      <div id="rules-content"></div>
+    </div>
+  </div>
+
+  <!-- 6. 1.0.0 全卡图鉴弹窗（独立入口，专注原画与简评鉴赏） -->
+  <div id="deck-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="gallery"></i> <span data-i18n="galleryTitle">《不朽之旅》1.0.0 全卡图鉴</span></div>
+        <button class="top-btn" data-close-modal="deck-modal" data-i18n="close">关闭</button>
+      </div>
+      <div id="deck-viewer-content"></div>
+    </div>
+  </div>
+
+  <!-- 6.2 独立 60 张卡组构筑器弹窗 -->
+  <div id="deckbuilder-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="builder"></i> <span data-i18n="builderTitle">60 张自定义卡组构筑器</span></div>
+        <button class="top-btn" data-close-modal="deckbuilder-modal" data-i18n="close">关闭</button>
+      </div>
+      <div id="deckbuilder-content"></div>
+    </div>
+  </div>
+
+  <!-- 6.5 卡牌图鉴单卡高清鉴赏弹窗（左原画 + 右数值与战术简评） -->
+  <div id="card-detail-modal" class="modal-backdrop hidden" style="z-index: 125;">
+    <div class="modal-box modal-detail">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="gallery"></i> <span data-i18n="detailTitle">卡牌详情鉴赏</span></div>
+        <button class="top-btn" data-close-modal="card-detail-modal" data-i18n="returnGallery">返回图鉴</button>
+      </div>
+      <div id="card-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- 6.6 指挥官个人信息 / 登录端 / 单机爵位挑战与战绩统计弹窗 -->
+  <div id="profile-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="crown"></i> 指挥官档案 · 爵位挑战与账号登录</div>
+        <button class="top-btn" data-close-modal="profile-modal">关闭</button>
+      </div>
+      <div id="profile-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- 6.7 手机横屏/桌面长按快速卡牌详情浮窗 -->
+  <div id="quick-inspect-modal" class="modal-backdrop hidden" style="z-index: 130;">
+    <div class="modal-box quick-inspect-box">
+      <div class="modal-header">
+        <div id="qi-title" class="modal-title">卡牌详情</div>
+        <button class="top-btn" data-close-modal="quick-inspect-modal">关闭</button>
+      </div>
+      <div id="qi-body"></div>
+    </div>
+  </div>
+
+  <!-- 7. 扩展游戏设置弹窗（四分页：显示与语言 / 音频 / 对战与手感 / 辅助与数据） -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-settings-rich">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="settings"></i> <span data-i18n="settingsTitle">游戏设置</span></div>
+        <button class="top-btn" data-close-modal="settings-modal" data-i18n="close">关闭</button>
+      </div>
+
+      <div class="rb-tabs settings-tabs">
+        <button class="rb-tab active" data-stab="display"><i data-fi="globe" data-fi-size="fi-xs"></i> <span data-i18n="setTabDisplay">显示与语言</span></button>
+        <button class="rb-tab" data-stab="audio"><i data-fi="volume" data-fi-size="fi-xs"></i> <span data-i18n="setTabAudio">音频调节</span></button>
+        <button class="rb-tab" data-stab="play"><i data-fi="speed" data-fi-size="fi-xs"></i> <span data-i18n="setTabPlay">对战与手感</span></button>
+        <button class="rb-tab" data-stab="help"><i data-fi="keyboard" data-fi-size="fi-xs"></i> <span data-i18n="setTabHelp">辅助与数据</span></button>
+      </div>
+
+      <div class="settings-list settings-pane active" id="stab-display">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setLangLabel">界面语言 / Language</div>
+            <div class="setting-desc" data-i18n="setLangDesc">即时切换中文简体与英文界面（包含卡牌、英雄与地形说明）</div>
+          </div>
+          <div class="speed-seg-group" id="setting-lang-group">
+            <button class="speed-seg-btn" data-lang="zh">中文</button>
+            <button class="speed-seg-btn" data-lang="en">English</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setFsLabel">全屏模式（推荐桌面端）</div>
+            <div class="setting-desc" data-i18n="setFsDesc">全屏后场地与所有卡牌将等比放大，也可按快捷键 F 切换</div>
+          </div>
+          <button id="setting-toggle-fs" class="top-btn"><i data-fi="fullscreen" data-fi-size="fi-xs"></i> 全屏</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setCardSizeLabel">战场与手牌尺寸倍率</div>
+            <div class="setting-desc" data-i18n="setCardSizeDesc">自由调整场上与手牌卡牌的视觉放大比例（全屏下推荐宽大或巨幅）</div>
+          </div>
+          <div class="speed-seg-group" id="setting-cardsize-group">
+            <button class="speed-seg-btn" data-cardsize="normal" data-i18n="sizeStandard">标准</button>
+            <button class="speed-seg-btn" data-cardsize="large" data-i18n="sizeLarge">宽大</button>
+            <button class="speed-seg-btn" data-cardsize="huge" data-i18n="sizeHuge">巨幅</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setTableLabel">对局牌桌风格</div>
+            <div class="setting-desc" data-i18n="setTableDesc">切换 2K 高清对战桌面：酒馆木桌、贵族议会桌或粗犷石板</div>
+          </div>
+          <div class="speed-seg-group" id="setting-table-group">
+            <button class="speed-seg-btn" data-table="tavern" data-i18n="tableTavern">酒馆木桌</button>
+            <button class="speed-seg-btn" data-table="council" data-i18n="tableCouncil">议会桌</button>
+            <button class="speed-seg-btn" data-table="stone" data-i18n="tableStone">粗犷石板</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setEmbersLabel">大厅余烬与微尘特效</div>
+            <div class="setting-desc" data-i18n="setEmbersDesc">关闭可略微节省移动端电量与 GPU 开销</div>
+          </div>
+          <button id="setting-toggle-embers" class="top-btn">已开启</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setBannerAnimLabel">战旗开场滚展动画</div>
+            <div class="setting-desc" data-i18n="setBannerAnimDesc">控制回到主界面时是否播放古罗马军团旗向下滚展动画</div>
+          </div>
+          <button id="setting-toggle-banner-anim" class="top-btn">已开启</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setBulletinLabel">本次更新自动弹出皇家战报</div>
+            <div class="setting-desc" data-i18n="setBulletinDesc">开启后每次打开游戏将自动展示当前版本公告</div>
+          </div>
+          <button id="setting-toggle-bulletin-auto" class="top-btn">已开启</button>
+        </div>
+      </div>
+
+      <div class="settings-list settings-pane" id="stab-audio">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label"><i data-fi="music" data-fi-size="fi-xs"></i> <span data-i18n="setBgmLabel">背景音乐（大厅 / 战斗）</span></div>
+            <div class="setting-desc" data-i18n="setBgmDesc">控制 4 首管弦配乐开关与音量大小（快捷键 M 一键静音）</div>
+          </div>
+          <button id="setting-toggle-bgm" class="top-btn">已开启</button>
+        </div>
+        <div class="setting-row setting-row-slider">
+          <span class="setting-slider-label" data-i18n="setBgmVol">音乐音量</span>
+          <input id="setting-bgm-vol" class="brass-slider" type="range" min="0" max="100" value="42" />
+          <span id="setting-bgm-vol-val" class="setting-slider-val">42%</span>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label"><i data-fi="volume" data-fi-size="fi-xs"></i> <span data-i18n="setSfxLabel">卡牌、技能与按钮音效</span></div>
+            <div class="setting-desc" data-i18n="setSfxDesc">控制真实兵器拟音、法术轰鸣与 UI 反馈声</div>
+          </div>
+          <button id="setting-toggle-sfx" class="top-btn">已开启</button>
+        </div>
+        <div class="setting-row setting-row-slider">
+          <span class="setting-slider-label" data-i18n="setSfxVol">音效音量</span>
+          <input id="setting-sfx-vol" class="brass-slider" type="range" min="0" max="100" value="78" />
+          <span id="setting-sfx-vol-val" class="setting-slider-val">78%</span>
+        </div>
+      </div>
+
+      <div class="settings-list settings-pane" id="stab-play">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setSpeedLabel">动画与 AI 出牌展示速度</div>
+            <div class="setting-desc" data-i18n="setSpeedDesc">调节 AI 亮牌停留、飞牌与攻击动画的播放节奏</div>
+          </div>
+          <div class="speed-seg-group" id="setting-speed-group">
+            <button class="speed-seg-btn" data-speed="slow" data-i18n="speedSlow">慢速</button>
+            <button class="speed-seg-btn" data-speed="medium" data-i18n="speedMedium">中速</button>
+            <button class="speed-seg-btn" data-speed="fast" data-i18n="speedFast">快速</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setAimGuideLabel">动态弯曲瞄准箭头</div>
+            <div class="setting-desc" data-i18n="setAimGuideDesc">拖拽出牌或攻击时显示西幻鎏金瞄准轨迹与锁定准星</div>
+          </div>
+          <button id="setting-toggle-aim" class="top-btn">已开启</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setReducedMotionLabel">减少动态晃动</div>
+            <div class="setting-desc" data-i18n="setReducedMotionDesc">关闭屏幕震动与战旗微摆，适合低晕动或省电场景</div>
+          </div>
+          <button id="setting-toggle-motion" class="top-btn">已关闭</button>
+        </div>
+      </div>
+
+      <div class="settings-list settings-pane" id="stab-help">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setTutLabel">实战新手教程</div>
+            <div class="setting-desc" data-i18n="setTutDesc">随时重温 9 步基础规则实战教学关卡</div>
+          </div>
+          <button id="setting-launch-tutorial" class="top-btn" data-i18n="setTutBtn">开始教程</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setReplayIntroLabel">重播开场动画</div>
+            <div class="setting-desc" data-i18n="setReplayIntroDesc">重新观看带英文配音与原创交响乐的 6 幕史诗序幕</div>
+          </div>
+          <button id="setting-replay-intro" class="top-btn" data-i18n="setReplayIntroBtn">重播序幕</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setOpenBulletinLabel">立即查看皇家战报</div>
+            <div class="setting-desc" data-i18n="setOpenBulletinDesc">重新打开当前版本的更新内容与制胜贴士</div>
+          </div>
+          <button id="setting-open-bulletin" class="top-btn" data-i18n="setOpenBulletinBtn">打开战报</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setShortcutsLabel">桌面端快捷键速查</div>
+            <div class="setting-desc" data-i18n-html="setShortcutsDesc"><code>F</code> 全屏切换 · <code>M</code> 音乐开关 · <code>Esc</code> 取消选择/关闭弹窗 · <code>E</code> 结束回合</div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label" data-i18n="setResetLabel">恢复默认设置</div>
+            <div class="setting-desc" data-i18n="setResetDesc">将语言、音量、速度、特效等恢复为出厂推荐值</div>
+          </div>
+          <button id="setting-reset-all" class="top-btn"><i data-fi="refresh" data-fi-size="fi-xs"></i> <span data-i18n="setResetBtn">恢复默认</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. 炉火酒馆（预留抽卡 / 卡包招募界面，后续接入服务端开放） -->
+  <div id="tavern-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-tavern">
+      <div class="modal-header">
+        <div class="modal-title"><i data-fi="fire"></i> <span data-i18n="tavernTitle">炉火酒馆 · 卡包招募（预留）</span></div>
+        <button class="top-btn" data-close-modal="tavern-modal" data-i18n="close">关闭</button>
+      </div>
+      <div class="tavern-stage">
+        <div class="tavern-hero-banner">
+          <div class="tavern-banner-badge" data-i18n="tavernSoon">敬请期待</div>
+          <h3 data-i18n="tavernHeading">旅店老板正在清点新一批卡包</h3>
+          <p data-i18n="tavernSub">未来接入联机服务端后，可在此开启卡包、招募传说英雄与领取每日悬赏。当前 v1.0.0 单机版已免费解锁全部基创卡牌。</p>
+        </div>
+        <div class="tavern-pack-grid">
+          <div class="tavern-pack-card pack-core">
+            <div class="tavern-pack-seal"><i data-fi="deck" data-fi-size="fi-lg"></i></div>
+            <div class="tavern-pack-name" data-i18n="packCore">基创卡包</div>
+            <div class="tavern-pack-note" data-i18n="packLocked">联机阶段开放</div>
+          </div>
+          <div class="tavern-pack-card pack-arcane">
+            <div class="tavern-pack-seal"><i data-fi="mana" data-fi-size="fi-lg"></i></div>
+            <div class="tavern-pack-name" data-i18n="packArcane">奥术秘匣</div>
+            <div class="tavern-pack-note" data-i18n="packLocked">联机阶段开放</div>
+          </div>
+          <div class="tavern-pack-card pack-imperial">
+            <div class="tavern-pack-seal"><i data-fi="crown" data-fi-size="fi-lg"></i></div>
+            <div class="tavern-pack-name" data-i18n="packImperial">帝国军需箱</div>
+            <div class="tavern-pack-note" data-i18n="packLocked">联机阶段开放</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. 对局 / 教程结算弹窗 -->
+  <div id="gameover-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <div id="gameover-title" class="modal-title"><i data-fi="trophy"></i> <span data-i18n="gameOverTitle">对局结束</span></div>
+      </div>
+      <div id="gameover-reason" class="modal-sub"></div>
+      <div id="gameover-stats" class="gameover-stats"></div>
+      <div class="modal-footer">
+        <button id="btn-gameover-home" class="top-btn"><i data-fi="home" data-fi-size="fi-xs"></i> <span data-i18n="returnHome">返回主界面</span></button>
+        <button id="btn-play-again" class="btn btn-primary"><i data-fi="atk" data-fi-size="fi-xs"></i> <span data-i18n="playAgain">开启新对局</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. 自绘西幻输入/复制弹窗（替代原生违和 window.prompt） -->
+  <div id="fantasy-prompt-modal" class="modal-backdrop hidden" style="z-index:260;">
+    <div class="modal-box modal-sm fantasy-prompt-box">
+      <div class="modal-header">
+        <div id="fp-title" class="modal-title" style="display:flex;align-items:center;gap:8px;"><i data-fi="scroll"></i> <span id="fp-title-text">提示</span></div>
+      </div>
+      <div id="fp-message" class="modal-sub"></div>
+      <input id="fp-input" class="fp-input" type="text" autocomplete="off" spellcheck="false" />
+      <div class="modal-footer">
+        <button id="fp-cancel" type="button" class="top-btn">取消</button>
+        <button id="fp-confirm" type="button" class="btn btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/icons.js"></script>
+  <script src="src/i18n.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/cards.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="src/ai.js"></script>
+  <script src="src/rulebook.js"></script>
+  <script src="src/profile.js"></script>
+  <script src="src/deckbuilder.js"></script>
+  <script src="src/tutorial.js"></script>
+  <script src="src/vfx.js"></script>
+  <script src="src/intro.js"></script>
+  <script src="src/ui.js"></script>
+</body>
+</html>

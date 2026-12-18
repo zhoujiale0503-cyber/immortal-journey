@@ -1,0 +1,25 @@
+{
+  "name": "不朽之旅 · 写实奇幻五线战术卡牌",
+  "short_name": "不朽之旅",
+  "description": "融合 KARDS 五线战线推进与炉石传说法术随从对抗的写实奇幻卡牌对战游戏 v1.0.0",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#140f0c",
+  "theme_color": "#140f0c",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
